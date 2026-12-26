@@ -16,3 +16,7 @@ creature lamp_oracle width=0.8 height=2.6 eye=2.1 speed=0.25 keep=8 voice=minecr
 creature hollow_king width=1.6 height=3.9 eye=3.3 speed=0.27 steady=100 lair=true behaviour=ghost voice=minecraft:entity.illusioner pitch=50
 creature mother_of_tusks width=2.9 height=3.8 eye=2.4 speed=0.23 steady=100 lair=true voice=minecraft:entity.ravager pitch=75
 creature pale_prophet width=1.6 height=4.5 eye=3.9 speed=0.24 keep=6 steady=100 lair=true voice=minecraft:entity.evoker pitch=60
+
+# The Vermin, see vermin.txt.
+creature thatch_rat width=0.6 height=0.6 eye=0.35 speed=0.29 voice=minecraft:entity.fox pitch=170
+creature feral_turnip width=0.6 height=0.8 eye=0.5 speed=0.25 voice=minecraft:entity.witch pitch=190

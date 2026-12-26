@@ -16,6 +16,7 @@ public final class Allegiance {
 
     private static final String TAG_LEAVES = "crawlmode_leaves:";
     private static final String TAG_USED = "crawlmode_used:";
+    public static final String VERMIN = "vermin";
     private static final String TAG_UNPAID = "crawlmode_unpaid";
     private static final List<String> PERSONAL = List.of(TAG_ABILITY, TAG_LEAVES, TAG_USED);
 
@@ -23,6 +24,14 @@ public final class Allegiance {
 
     public static void join(Mob mob, String factionId) {
         mob.addTag(TAG_FACTION + factionId);
+    }
+
+    public static void enlistVermin(Mob mob) {
+        join(mob, VERMIN);
+    }
+
+    public static boolean isVermin(Entity entity) {
+        return entity.entityTags().contains(TAG_FACTION + VERMIN);
     }
 
     public static void enlist(Mob mob, MobDef def) {

@@ -21,3 +21,7 @@ creature brood_mother width=2.8 height=3.1 eye=2.2 speed=0.2 steady=100 lair=tru
 creature brood_egg width=0.9 height=1.1 eye=0.6 speed=0.01 steady=100 behaviour=still voice=minecraft:entity.slime pitch=140
 creature dingo_king width=2.2 height=4.0 eye=3.4 speed=0.29 steady=100 lair=true voice=minecraft:entity.hoglin pitch=70
 creature hive_queen width=2.0 height=3.3 eye=2.7 speed=0.3 keep=6 hover=1 steady=100 lair=true behaviour=flyer voice=minecraft:entity.phantom pitch=60
+
+# The Vermin, see vermin.txt.
+creature swarf_mite width=0.6 height=0.7 eye=0.4 speed=0.28 voice=minecraft:entity.endermite pitch=80
+creature loose_washer width=0.6 height=0.8 eye=0.4 speed=0.3 voice=minecraft:entity.armadillo pitch=140

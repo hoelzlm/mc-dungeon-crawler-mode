@@ -79,6 +79,7 @@ class CompleteSaveTest {
     private static final String SETUP = "set when the server starts, from the settings and data files";
     private static final String REPLANNED = "planned again from the seed when the server starts";
     private static final String NEIGHBOUR = "another module, which saves itself";
+    private static final String VERMIN = "after a restart everybody arrives anew on an empty Floor, and the next Vermin come as on any arrival";
     private static final String ONLINE = "who is online; after a restart nobody is";
 
     private static final Map<String, String> NOT_SAVED = Map.ofEntries(
@@ -107,6 +108,13 @@ class CompleteSaveTest {
             Map.entry("CrawlEngine.handbook", SETUP),
             Map.entry("CrawlEngine.difficulty", SETUP),
             Map.entry("CrawlEngine.lostACrawl", "true only until the next server start"),
+            Map.entry("CrawlEngine.vermin", "how soon the next Vermin turn up, see its own fields"),
+            Map.entry("vermin.Encounters.trails", VERMIN),
+            Map.entry("vermin.Encounters.floor", VERMIN),
+            Map.entry("vermin.Encounters.last", VERMIN),
+            Map.entry("vermin.Encounters.lookedAt", VERMIN),
+            Map.entry("vermin.Encounters.budget", VERMIN),
+            Map.entry("vermin.Encounters.quietUntil", VERMIN),
             Map.entry("CrawlEngine.endAskedAt", "a request to end the Crawl runs out after seconds"),
             Map.entry("CrawlEngine.toldOfTheLoss", "belongs to lostACrawl"),
             Map.entry("Achievements.byId", DATA),

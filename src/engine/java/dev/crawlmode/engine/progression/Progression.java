@@ -6,7 +6,9 @@ import dev.crawlmode.engine.HostLine;
 import dev.crawlmode.engine.HostLineSource;
 import dev.crawlmode.engine.LootTier;
 import dev.crawlmode.engine.faction.Rank;
+import dev.crawlmode.engine.floorgen.FloorSpec;
 import dev.crawlmode.engine.save.Saved;
+import dev.crawlmode.engine.vermin.VerminWorth;
 import java.util.ArrayList;
 import java.util.EnumMap;
 import java.util.HashMap;
@@ -86,6 +88,13 @@ public final class Progression implements Saved<Progression.Snapshot> {
 
     public void mobKilled(UUID crawler, Rank rank, int floor, double worth) {
         gain(crawler, (int) Math.round(rules.killAward(rank, floor) * worth));
+    }
+
+    public void verminKilled(UUID crawler, int floor, double worth) {
+        Progress progress = byCrawler.get(crawler);
+        if (progress != null) {
+            gain(crawler, (int) Math.round(rules.verminAward(floor) * worth * VerminWorth.at(progress.level, FloorSpec.nearest(floor))));
+        }
     }
 
     public void bossKilled(UUID crawler, LootTier tier, int floor) {

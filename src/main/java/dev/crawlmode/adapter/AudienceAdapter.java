@@ -4,6 +4,7 @@ import dev.crawlmode.CrawlMode;
 import dev.crawlmode.audience.SponsorCrate;
 import dev.crawlmode.audience.SponsorCrates;
 import dev.crawlmode.combat.Monsters;
+import dev.crawlmode.creature.Allegiance;
 import dev.crawlmode.engine.Effect;
 import dev.crawlmode.engine.Event;
 import dev.crawlmode.engine.audience.AudienceRules;
@@ -87,7 +88,13 @@ final class AudienceAdapter {
                 .playToClient(AudiencePayload.TYPE, AudiencePayload.CODEC));
         NeoForge.EVENT_BUS.addListener((LivingDeathEvent event) -> {
             if (Monsters.isMonster(event.getEntity())) {
-                KillCredit.of(event).ifPresent(killer -> reportKill(event.getSource(), killer, sink));
+                KillCredit.of(event).ifPresent(killer -> {
+                    if (Allegiance.isVermin(event.getEntity())) {
+                        sink.accept(new Event.VerminKilled(killer.getUUID(), styleOf(event.getSource(), killer), KillCredit.near(event.getEntity())));
+                    } else {
+                        reportKill(event.getSource(), killer, sink);
+                    }
+                });
             }
         });
         NeoForge.EVENT_BUS.addListener((LivingDamageEvent.Post event) -> {
@@ -104,11 +111,15 @@ final class AudienceAdapter {
         });
     }
 
-    private static void reportKill(DamageSource source, ServerPlayer killer, Consumer<Event> sink) {
-        KillStyle style = source.is(DamageTypeTags.IS_EXPLOSION) ? KillStyle.EXPLOSION
+    private static KillStyle styleOf(DamageSource source, ServerPlayer killer) {
+        return source.is(DamageTypeTags.IS_EXPLOSION) ? KillStyle.EXPLOSION
                 : source.is(SPELL) ? KillStyle.SPELL
                 : source.is(DamageTypes.PLAYER_ATTACK) && killer.getMainHandItem().isEmpty() ? KillStyle.BARE_HANDS
                 : KillStyle.WEAPON;
+    }
+
+    private static void reportKill(DamageSource source, ServerPlayer killer, Consumer<Event> sink) {
+        KillStyle style = styleOf(source, killer);
         sink.accept(new Event.KillSeen(killer.getUUID(), style, healthShare(killer)));
         if (style == KillStyle.SPELL) {
             return;

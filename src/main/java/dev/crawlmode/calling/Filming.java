@@ -47,7 +47,8 @@ final class Filming {
     }
 
     private void onDeath(LivingDeathEvent event) {
-        if (!Monsters.isMonster(event.getEntity()) || Allegiance.isUnpaid(event.getEntity())) {
+        if (!Monsters.isMonster(event.getEntity()) || Allegiance.isUnpaid(event.getEntity())
+                || Allegiance.isVermin(event.getEntity())) {
             return;
         }
         if (event.getSource().getEntity() instanceof CrawlPet pet && pet.getOwnerReference() != null) {

@@ -31,6 +31,7 @@ class ProgressionTest {
             award | kill.grunt | 10
             award | kill.elite | 20
             award | kill.shaman | 30
+            award | kill.vermin | 4
             award | boss.gold | 100
             award | boss.radiant | 200
             award | boss.midnight | 300

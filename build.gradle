@@ -80,6 +80,7 @@ neoForge {
             gameDirectory = layout.buildDirectory.dir('gametest')
             jvmArgument '-Xmx2G'
             systemProperty 'neoforge.enabledGameTestNamespaces', project.mod_id
+            systemProperty 'crawlmode.vermin', 'none'
         }
         (1..3).each { part ->
             "gameTestPart$part" {
@@ -87,6 +88,7 @@ neoForge {
                 loadedMods = [mods["${project.mod_id}_with_game_tests"]]
                 gameDirectory = layout.buildDirectory.dir("gametest-$part")
                 systemProperty 'neoforge.enabledGameTestNamespaces', project.mod_id
+                systemProperty 'crawlmode.vermin', 'none'
                 systemProperty 'crawlmode.gametest.part', "$part/3"
                 jvmArgument '-Xmx2G'
             }

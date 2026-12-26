@@ -17,3 +17,7 @@ creature night_fuse_box width=0.8 height=1.7 eye=1.4 speed=0.1 behaviour=still v
 creature night_stationmaster width=1.7 height=4.7 eye=3.9 speed=0.25 steady=100 lair=true voice=minecraft:entity.wither_skeleton pitch=45
 creature night_gravel_mother width=2.8 height=3.0 eye=1.6 speed=0.24 steady=100 lair=true behaviour=blind voice=minecraft:entity.ravager pitch=60
 creature night_big_shunt width=2.4 height=3.9 eye=3.4 speed=0.25 steady=100 lair=true voice=minecraft:entity.piglin_brute pitch=50
+
+# The Vermin, see vermin.txt.
+creature night_platform_pigeon width=0.6 height=0.8 eye=0.6 speed=0.3 hover=0.6 behaviour=flyer voice=minecraft:entity.parrot pitch=60
+creature night_lost_glove width=0.7 height=0.6 eye=0.4 speed=0.3 voice=minecraft:entity.silverfish pitch=60

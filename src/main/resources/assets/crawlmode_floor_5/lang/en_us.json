@@ -1,6 +1,8 @@
 {
   "tide.crawlmode.rising": "A bell rings. The water is coming in.",
   "tide.crawlmode.falling": "A bell rings. The water is going out.",
+  "entity.crawlmode.arcade_prize_duck": "Prize Duck",
+  "entity.crawlmode.arcade_token_snail": "Token Snail",
   "entity.crawlmode.arcade_deckhand": "Bubble Deckhand",
   "entity.crawlmode.arcade_bell_diver": "Bell Diver",
   "entity.crawlmode.arcade_pump_keeper": "Pump Keeper",

@@ -17,3 +17,7 @@ creature hothouse_scent_warden width=0.8 height=2.2 eye=1.8 speed=0.26 keep=9 vo
 creature hothouse_prize_specimen width=2.8 height=4.2 eye=3.0 speed=0.22 steady=100 lair=true voice=minecraft:entity.warden pitch=130
 creature hothouse_his_dampness width=2.5 height=4.0 eye=2.7 speed=0.21 steady=100 lair=true voice=minecraft:entity.sniffer pitch=50
 creature hothouse_grand_collector width=1.4 height=4.2 eye=3.5 speed=0.27 keep=5 steady=100 lair=true voice=minecraft:entity.vindicator pitch=70
+
+# The Vermin, see vermin.txt.
+creature hothouse_walking_weed width=0.6 height=1.1 eye=0.9 speed=0.28 voice=minecraft:entity.frog pitch=150
+creature hothouse_potted_slug width=0.7 height=0.9 eye=0.4 speed=0.18 steady=50 voice=minecraft:entity.slime pitch=80

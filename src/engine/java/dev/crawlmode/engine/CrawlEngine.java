@@ -58,6 +58,9 @@ import dev.crawlmode.engine.scale.CrawlSize;
 import dev.crawlmode.engine.settings.Difficulty;
 import dev.crawlmode.engine.stairwell.StairwellSign;
 import dev.crawlmode.engine.unboxing.Unboxings;
+import dev.crawlmode.engine.vermin.Encounters;
+import dev.crawlmode.engine.vermin.VerminAmount;
+import dev.crawlmode.engine.vermin.VerminKinds;
 import dev.crawlmode.engine.visit.Visits;
 import java.util.ArrayList;
 import java.util.HashMap;
@@ -170,6 +173,7 @@ public final class CrawlEngine implements Saved<CrawlEngine.Snapshot> {
     private List<HandbookPage> handbook = List.of();
     private final Set<UUID> haveHandbook = new LinkedHashSet<>();
     private Difficulty difficulty = Difficulty.NORMAL;
+    private Encounters vermin;
     private boolean lostACrawl;
     private Long endAskedAt;
     private final Set<UUID> toldOfTheLoss = new LinkedHashSet<>();
@@ -354,6 +358,10 @@ public final class CrawlEngine implements Saved<CrawlEngine.Snapshot> {
         return Optional.ofNullable(feats);
     }
 
+    private Optional<Encounters> vermin() {
+        return Optional.ofNullable(vermin);
+    }
+
     public List<Effect> handle(Event event) {
         callings().ifPresent(c -> c.film(event));
         return withUpdates(respond(event));
@@ -416,6 +424,7 @@ public final class CrawlEngine implements Saved<CrawlEngine.Snapshot> {
                 inStep.remove(left.crawler());
                 standing.remove(left.crawler());
                 endings().ifPresent(e -> e.forget(left.crawler()));
+                vermin().ifPresent(v -> v.forget(left.crawler()));
                 callings().ifPresent(c -> c.left(left.crawler()));
                 List<Effect> effects = new ArrayList<>(unboxings.finish(left.crawler()));
                 effects.addAll(leaveShop(left.crawler()));
@@ -546,6 +555,21 @@ public final class CrawlEngine implements Saved<CrawlEngine.Snapshot> {
                 }
                 yield unlock(killed.crawler(), Triggers.killOf(killed.rank()));
             }
+            case Event.VerminLookedFor looked -> vermin().filter(v -> plays(looked.crawler()) && !eliminated.contains(looked.crawler()))
+                    .flatMap(v -> v.look(looked.crawler(), currentFloor(looked.crawler()), looked.seen()))
+                    .<List<Effect>>map(pack -> List.of(new Effect.ReleaseVermin(looked.crawler(), pack))).orElse(List.of());
+            case Event.VerminReleased released -> {
+                vermin().ifPresent(v -> v.released(released.crawler(), released.number()));
+                yield List.of();
+            }
+            case Event.VerminKilled killed -> {
+                List<UUID> sharing = sharers(killed.crawler(), killed.near());
+                for (UUID sharer : sharing) {
+                    progression().ifPresent(p -> p.verminKilled(sharer, currentFloor(sharer), 1 / Encounters.crowd(sharing.size())));
+                    vermin().ifPresent(v -> v.disturbed(sharer));
+                }
+                yield callings().map(c -> c.killed(killed.crawler(), killed.style())).orElse(List.of());
+            }
             case Event.StatPointsSpent spent -> {
                 progression().ifPresent(p -> p.spendPoints(spent.crawler(), spent.stat(), spent.points()));
                 yield List.of();
@@ -583,6 +607,7 @@ public final class CrawlEngine implements Saved<CrawlEngine.Snapshot> {
                 yield feat(with.crawler(), log -> log.killedWith(with.crawler(), with.weapon()));
             }
             case Event.CrawlerHurt hurt -> {
+                vermin().ifPresent(v -> v.disturbed(hurt.crawler()));
                 watch(a -> a.hurt(hurt.crawler(), hurt.healthShare(), hurt.byOwnBlast()));
                 yield feat(hurt.crawler(), log -> log.hurt(hurt.crawler(), hurt.healthShare(), hurt.byOwnBlast()));
             }
@@ -716,6 +741,11 @@ public final class CrawlEngine implements Saved<CrawlEngine.Snapshot> {
 
     public Difficulty difficulty() {
         return difficulty;
+    }
+
+    public CrawlEngine withVermin(VerminAmount amount, VerminKinds kinds) {
+        this.vermin = new Encounters(clock, amount, kinds, lootPick);
+        return this;
     }
 
     public CrawlEngine withFeats(FeatLog log) {
@@ -1426,6 +1456,7 @@ public final class CrawlEngine implements Saved<CrawlEngine.Snapshot> {
         size.begin(Set.of());
         ranking.clear();
         abundance.clear();
+        vermin().ifPresent(Encounters::forgetAll);
         feats().ifPresent(FeatLog::forget);
         haveHandbook.clear();
         if (achievements != null) {

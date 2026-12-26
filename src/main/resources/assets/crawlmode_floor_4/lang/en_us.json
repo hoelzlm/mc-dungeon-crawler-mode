@@ -2,6 +2,8 @@
   "crawlmode.floor_4.subtitle.bell": "The track bell rings",
   "crawlmode.floor_4.subtitle.rumble": "The rails hum",
   "crawlmode.floor_4.subtitle.horn": "The Night Train calls",
+  "entity.crawlmode.night_platform_pigeon": "Platform Pigeon",
+  "entity.crawlmode.night_lost_glove": "Lost Glove",
   "entity.crawlmode.night_train": "The Night Train",
   "death.attack.crawlmode.night_train": "%1$s did not stand clear of the doors, the front or the train",
   "death.attack.crawlmode.night_train.player": "%1$s caught the Night Train while running from %2$s",

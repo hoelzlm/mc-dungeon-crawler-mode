@@ -16,3 +16,7 @@ creature cold_sledge_driver width=0.8 height=2.0 eye=1.6 speed=0.26 keep=9 voice
 creature cold_big_brisket width=2.4 height=4.2 eye=3.1 speed=0.25 steady=100 lair=true voice=minecraft:entity.ravager pitch=55
 creature cold_undeliverable width=2.4 height=4.4 eye=3.4 speed=0.25 steady=100 lair=true voice=minecraft:entity.iron_golem pitch=55
 creature cold_heavy_goods width=2.8 height=3.8 eye=2.6 speed=0.25 steady=100 lair=true voice=minecraft:entity.hoglin pitch=45
+
+# The Vermin, see vermin.txt.
+creature cold_loose_drumstick width=0.6 height=1.0 eye=0.5 speed=0.29 voice=minecraft:entity.chicken pitch=60
+creature cold_frozen_pea width=0.6 height=0.8 eye=0.5 speed=0.26 voice=minecraft:entity.snow_golem pitch=150
