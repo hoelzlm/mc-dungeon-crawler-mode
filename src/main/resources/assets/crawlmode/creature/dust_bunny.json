@@ -1,0 +1,10 @@
+{"sheet": [64, 32], "glow": false, "parts": [
+  {"name": "body", "parent": null, "pivot": [0, 23, 0], "turn": [0, 0, 0], "boxes": [{"uv": [0, 0], "from": [-4, -6, -3], "size": [8, 6, 8], "inflate": 0.0}, {"uv": [32, 0], "from": [-3.5, -5.5, -2.5], "size": [7, 5, 7], "inflate": 0.9}]}, 
+  {"name": "tail", "parent": "body", "pivot": [0, -3, 5], "turn": [0, 0, 0], "boxes": [{"uv": [22, 14], "from": [-1.5, -1.5, 0], "size": [3, 3, 3], "inflate": 0.0}]}, 
+  {"name": "head", "parent": "body", "pivot": [0, -5, -3], "turn": [0, 0, 0], "boxes": [{"uv": [0, 14], "from": [-3, -3, -4], "size": [6, 5, 5], "inflate": 0.0}]}, 
+  {"name": "right_ear", "parent": "head", "pivot": [-1.7, -3, -1], "turn": [-14, 0, -12], "boxes": [{"uv": [34, 14], "from": [-1, -5, -0.5], "size": [2, 5, 1], "inflate": 0.0}]}, 
+  {"name": "left_ear", "parent": "head", "pivot": [1.7, -3, -1], "turn": [-14, 0, 12], "boxes": [{"uv": [40, 14], "from": [-1, -5, -0.5], "size": [2, 5, 1], "inflate": 0.0}]}, 
+  {"name": "right_front_leg", "parent": null, "pivot": [-2.6, 22, -2], "turn": [0, 0, 0], "boxes": [{"uv": [46, 14], "from": [-1, 0, -2], "size": [2, 2, 3], "inflate": 0.0}]}, 
+  {"name": "right_hind_leg", "parent": null, "pivot": [-2.6, 22, 4], "turn": [0, 0, 0], "boxes": [{"uv": [0, 24], "from": [-1, 0, -2], "size": [2, 2, 3], "inflate": 0.0}]}, 
+  {"name": "left_front_leg", "parent": null, "pivot": [2.6, 22, -2], "turn": [0, 0, 0], "boxes": [{"uv": [10, 24], "from": [-1, 0, -2], "size": [2, 2, 3], "inflate": 0.0}]}, 
+  {"name": "left_hind_leg", "parent": null, "pivot": [2.6, 22, 4], "turn": [0, 0, 0], "boxes": [{"uv": [20, 24], "from": [-1, 0, -2], "size": [2, 2, 3], "inflate": 0.0}]}]}

@@ -17,6 +17,7 @@ public final class ProgressionRules {
     private static final String AWARD = "award";
     private static final String PER_POINT = "per-point";
     private static final String DESCENT = "descent";
+    private static final String VERMIN = "kill.vermin";
     private static final List<String> SINGLE_KEYS = List.of("max-level", "points-per-level", "max-stat", "curve", "late-levels", "mana");
 
     private final Map<String, double[]> entries;
@@ -37,7 +38,7 @@ public final class ProgressionRules {
     }
 
     private static List<String> awards() {
-        List<String> awards = new ArrayList<>(List.of(DESCENT));
+        List<String> awards = new ArrayList<>(List.of(DESCENT, VERMIN));
         Stream.of(LootTier.values()).filter(tier -> tier.compareTo(Bosses.LEAST_TIER) >= 0).forEach(tier -> awards.add(boss(tier)));
         for (Rank rank : Rank.values()) {
             awards.add(kill(rank));
@@ -159,6 +160,10 @@ public final class ProgressionRules {
 
     int killAward(Rank rank, int floor) {
         return onFloor(kill(rank), floor);
+    }
+
+    int verminAward(int floor) {
+        return onFloor(VERMIN, floor);
     }
 
     int bossAward(LootTier tier, int floor) {

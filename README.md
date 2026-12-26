@@ -19,7 +19,7 @@ This mod is made with the help of AI (Anthropic's Claude): code, textures, texts
 
 ## Install
 
-You need Minecraft **26.3**, NeoForge **26.3.0.118** or newer for 26.3, and the mod's jar, `floorfall-3.1.0.jar`. If you were not given a jar, [build it](#build-from-source). The mod has to be on the server **and** on every player's game.
+You need Minecraft **26.3**, NeoForge **26.3.0.118** or newer for 26.3, and the mod's jar, `floorfall-3.2.0.jar`. If you were not given a jar, [build it](#build-from-source). The mod has to be on the server **and** on every player's game.
 
 Playing with friends? [docs/multiplayer.md](docs/multiplayer.md) goes through the server, the settings, how friends reach you and Parties, step by step.
 
@@ -132,7 +132,7 @@ Change them under *Options > Controls > Key Binds*. Everything else (opening, th
 | `/p <words>` | Says something to your Party only | Everybody |
 | `/crawl ranks` | Lists Parties and Crawlers by points | Everybody |
 | `/crawl apocalypse` | Starts the Crawl in six seconds; after one is over, begins a new one from a clean world. `/crawl apocalypse now` does not wait | Operators (level 2), or a world with cheats |
-| `/crawl spawn <faction> <rank>` | Spawns one monster, for example `/crawl spawn marble_goblins grunt` (ranks: `grunt`, `elite`, `shaman`) | Operators |
+| `/crawl spawn <faction> <rank>` | Spawns one monster, for example `/crawl spawn marble_goblins grunt` (ranks: `grunt`, `elite`, `shaman`), or one of the Vermin: `/crawl spawn vermin dust_bunny` | Operators |
 | `/crawl calling <id>` | Gives you a Calling, for example `/crawl calling party_popper` (ids: `data/crawlmode/calling/callings.txt`) | Operators, for themselves |
 | `/crawl floor <number>` | Takes you straight to a Floor, at the Level usual there and, if nobody stays behind above, with a fresh Floor Timer. Starts no Crawl by itself | Operators, for themselves |
 | `/crawl end` | Ends the running Crawl for everybody and begins a new countdown; type it twice within ten seconds | Operators |
@@ -153,6 +153,7 @@ The files appear in the `config` folder after the first start. The rules of the 
 | `floorTimerMinutes` | `45` | How long a Floor lasts, 0.1 to 1440 | `crawlmode.floorTimerMinutes` |
 | `elimination` | `PERMANENT` | `PERMANENT`: a death is final. `RESPAWN`: you return to the start of the Floor. A collapsing Floor is final either way | `crawlmode.elimination` |
 | `difficulty` | `NORMAL` | How tough the monsters and Bosses are, see below | `crawlmode.difficulty` |
+| `vermin` | `NORMAL` | How many weak monsters roam the Floors between the Factions: `NONE`, `FEW`, `NORMAL` or `MANY` | `crawlmode.vermin` |
 
 | Difficulty | Monster health | Monster damage |
 | --- | --- | --- |

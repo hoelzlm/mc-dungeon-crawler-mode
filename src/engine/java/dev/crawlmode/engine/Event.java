@@ -11,6 +11,7 @@ import dev.crawlmode.engine.map.MapTile;
 import dev.crawlmode.engine.map.Sighting;
 import dev.crawlmode.engine.npc.Belongings;
 import dev.crawlmode.engine.party.PartyOrder;
+import dev.crawlmode.engine.vermin.Lookout;
 import java.util.List;
 import java.util.Map;
 import java.util.OptionalInt;
@@ -69,6 +70,12 @@ public sealed interface Event {
             this(crawler, rank, Set.of());
         }
     }
+
+    record VerminLookedFor(UUID crawler, Lookout seen) implements Event {}
+
+    record VerminReleased(UUID crawler, int number) implements Event {}
+
+    record VerminKilled(UUID crawler, KillStyle style, Set<UUID> near) implements Event {}
 
     record Triggered(UUID crawler, String trigger, Set<UUID> near) implements Event {
         public Triggered(UUID crawler, String trigger) {

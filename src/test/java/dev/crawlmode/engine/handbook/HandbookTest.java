@@ -12,13 +12,14 @@ import dev.crawlmode.engine.magic.SpellRules;
 import dev.crawlmode.engine.progression.ProgressionRules;
 import dev.crawlmode.engine.settings.CrawlSettings;
 import dev.crawlmode.engine.settings.Difficulty;
+import dev.crawlmode.engine.vermin.VerminAmount;
 import java.io.StringReader;
 import java.util.List;
 import org.junit.jupiter.api.Test;
 
 class HandbookTest {
     private static final CrawlSettings RESPAWN =
-            new CrawlSettings(3, 45, EliminationConfig.Mode.RESPAWN, Difficulty.HARD);
+            new CrawlSettings(3, 45, EliminationConfig.Mode.RESPAWN, Difficulty.HARD, VerminAmount.NORMAL);
 
     private static DataFile pageOf(FloorSpec spec) {
         return new DataFile("handbook.txt", spec.floor() == 2 ? "page | Second Floor\nMind the grubs." : "");

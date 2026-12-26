@@ -15,6 +15,7 @@ import dev.crawlmode.engine.floorgen.ArrivalGuard;
 import dev.crawlmode.engine.floorgen.CellPos;
 import dev.crawlmode.engine.floorgen.SpawnPoint;
 import dev.crawlmode.engine.space.Body;
+import dev.crawlmode.engine.vermin.VerminKind;
 import java.util.List;
 import java.util.Optional;
 import java.util.function.Consumer;
@@ -80,6 +81,14 @@ final class FactionMobs {
             Allegiance.enlist(mob, def);
             mob.addTag(def.rank().tag());
         }).orElse(null);
+    }
+
+    static Optional<Mob> spawnVermin(ServerLevel level, VerminKind kind, int x, int y, int z) {
+        return raise(level, kind.entity(), x, y, z, mob -> {
+            Muster.outfit(mob, kind.name(), kind.health(), kind.damage());
+            mob.setCustomNameVisible(false);
+            Allegiance.enlistVermin(mob);
+        });
     }
 
     static Optional<Mob> spawnBoss(ServerLevel level, BossDef def, int x, int y, int z) {

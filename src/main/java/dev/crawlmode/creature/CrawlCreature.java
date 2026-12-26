@@ -12,6 +12,7 @@ import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
 import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.world.damagesource.DamageSource;
@@ -23,7 +24,6 @@ import net.minecraft.world.entity.MoverType;
 import net.minecraft.world.entity.ai.goal.FloatGoal;
 import net.minecraft.world.entity.ai.goal.Goal;
 import net.minecraft.world.entity.ai.goal.LookAtPlayerGoal;
-import net.minecraft.world.entity.ai.goal.MeleeAttackGoal;
 import net.minecraft.world.entity.ai.goal.RandomLookAroundGoal;
 import net.minecraft.world.entity.ai.goal.RandomStrollGoal;
 import net.minecraft.world.entity.ai.goal.WaterAvoidingRandomStrollGoal;
@@ -36,6 +36,7 @@ import net.minecraft.world.level.pathfinder.PathType;
 import net.minecraft.world.phys.Vec3;
 
 public class CrawlCreature extends Monster {
+    private static final float LONGEST_PROWL = 64;
     private static final int NO_ACT = 0;
     private static final double IN_THE_BELLY = 0.4;
     private static final EntityDataAccessor<Integer> ACT =
@@ -90,7 +91,7 @@ public class CrawlCreature extends Monster {
     protected Goal fightingGoal() {
         return traits().keepsDistance()
                 ? new HoldDistanceGoal(this, traits().keepDistance())
-                : new MeleeAttackGoal(this, 1.0, true);
+                : new BitingGoal(this);
     }
 
     protected Goal noticingGoal() {
@@ -105,9 +106,19 @@ public class CrawlCreature extends Monster {
         return false;
     }
 
+    public void prowlTowards(ServerPlayer crawler) {
+        getNavigation().setRequiredPathLength(LONGEST_PROWL);
+        goalSelector.addGoal(5, new ProwlGoal(this, crawler));
+    }
+
+    @Override
+    public boolean shouldBeSaved() {
+        return !Allegiance.isVermin(this) && super.shouldBeSaved();
+    }
+
     @Override
     protected int getBaseExperienceReward(ServerLevel level) {
-        return Allegiance.isUnpaid(this) ? 0 : super.getBaseExperienceReward(level);
+        return Allegiance.isUnpaid(this) ? 0 : Allegiance.isVermin(this) ? 1 : super.getBaseExperienceReward(level);
     }
 
     @Override

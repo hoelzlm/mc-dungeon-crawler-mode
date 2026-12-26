@@ -48,6 +48,10 @@ page | Walls and Floors
 The Floor cannot be dug up or blown up. A few walls only pretend to be walls, and those do break. So does whatever you build yourself.
 Please do not lick the marble.
 
+page | Vermin
+Small things roam the corridors in ones, twos and threes, and come to whoever walks about. A few hits do.
+They teach a little, and less the better you get. No prize, no applause. Even we have standards.
+
 page | The Locals
 Each Floor has three Factions. Grunts come in numbers, Elites hit harder, Shamans make it everybody's problem.
 Before a special attack they wind up. That is your cue to be elsewhere.

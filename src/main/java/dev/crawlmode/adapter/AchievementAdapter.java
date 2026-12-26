@@ -1,5 +1,6 @@
 package dev.crawlmode.adapter;
 
+import dev.crawlmode.creature.Allegiance;
 import dev.crawlmode.engine.Event;
 import dev.crawlmode.engine.SillyTriggers;
 import dev.crawlmode.engine.Triggers;
@@ -66,7 +67,7 @@ final class AchievementAdapter {
         if (victim instanceof ServerPlayer player) {
             String type = event.getSource().typeHolder().getRegisteredName();
             SillyTriggers.death(type).ifPresent(t -> out.add(new Event.Triggered(player.getUUID(), t)));
-        } else if (KillCredit.of(event).orElse(null) instanceof ServerPlayer player) {
+        } else if (!Allegiance.isVermin(victim) && KillCredit.of(event).orElse(null) instanceof ServerPlayer player) {
             String type = BuiltInRegistries.ENTITY_TYPE.getKey(victim.getType()).toString();
             SillyTriggers.kill(type).ifPresent(t -> out.add(new Event.Triggered(player.getUUID(), t)));
             out.add(new Event.Counted(player.getUUID(), "kill.any"));

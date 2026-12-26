@@ -23,11 +23,14 @@ import dev.crawlmode.engine.party.PartyView;
 import dev.crawlmode.engine.pet.PetState;
 import dev.crawlmode.engine.progression.CharacterSheet;
 import dev.crawlmode.engine.trade.Shop;
+import dev.crawlmode.engine.vermin.Pack;
 import java.util.List;
 import java.util.UUID;
 
 public sealed interface Effect {
     record PullToFloor(UUID crawler, int floor) implements Effect {}
+
+    record ReleaseVermin(UUID crawler, Pack pack) implements Effect {}
 
     record ShowTimer(UUID crawler, long remainingTicks) implements Effect {}
 

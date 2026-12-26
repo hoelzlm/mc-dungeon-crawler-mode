@@ -45,7 +45,7 @@ final class Costumes {
     }
 
     private void onKill(LivingDeathEvent event) {
-        Crew.killer(event).ifPresent(crawler -> crew.passive(crawler, Passive.Costume.class).ifPresent(passive -> {
+        Crew.killer(event).filter(crawler -> !Allegiance.isVermin(event.getEntity())).ifPresent(crawler -> crew.passive(crawler, Passive.Costume.class).ifPresent(passive -> {
             Costume costume = costumes.of(crawler);
             long now = crawler.level().getGameTime();
             String faction = Allegiance.factionOf(event.getEntity()).orElse("");

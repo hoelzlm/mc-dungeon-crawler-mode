@@ -10,6 +10,7 @@ import dev.crawlmode.engine.magic.SpellRules;
 import dev.crawlmode.engine.progression.ProgressionRules;
 import dev.crawlmode.engine.settings.CrawlSettings;
 import dev.crawlmode.engine.settings.Difficulty;
+import dev.crawlmode.engine.vermin.VerminAmount;
 import java.io.StringReader;
 import java.util.ArrayList;
 import java.util.LinkedHashSet;
@@ -32,7 +33,7 @@ class HandbookFitTest {
         for (EliminationConfig.Mode mode : EliminationConfig.Mode.values()) {
             for (Difficulty difficulty : Difficulty.values()) {
                 for (boolean alone : new boolean[] {true, false}) {
-                    pages.addAll(Handbook.shipped().write(new CrawlSettings(3, 1440, mode, difficulty), alone,
+                    pages.addAll(Handbook.shipped().write(new CrawlSettings(3, 1440, mode, difficulty, VerminAmount.NORMAL), alone,
                             ProgressionRules.load(new StringReader(
                                     DataFile.read("/data/crawlmode/progression/progression.txt").text())),
                             SpellRules.shipped()));

@@ -2,23 +2,25 @@ package dev.crawlmode.engine.settings;
 
 import dev.crawlmode.engine.CrawlConfig;
 import dev.crawlmode.engine.EliminationConfig;
+import dev.crawlmode.engine.vermin.VerminAmount;
 import java.util.List;
 import java.util.Locale;
 import java.util.Optional;
 import java.util.function.Function;
 
 public record CrawlSettings(double daysUntilApocalypse, double floorTimerMinutes, EliminationConfig.Mode elimination,
-        Difficulty difficulty) {
+        Difficulty difficulty, VerminAmount vermin) {
     public static final String DAYS_PROPERTY = "crawlmode.apocalypseDelayDays";
     public static final String TIMER_PROPERTY = "crawlmode.floorTimerMinutes";
     public static final String ELIMINATION_PROPERTY = "crawlmode.elimination";
     public static final String DIFFICULTY_PROPERTY = "crawlmode.difficulty";
+    public static final String VERMIN_PROPERTY = "crawlmode.vermin";
     public static final double FEWEST_DAYS = 0;
     public static final double MOST_DAYS = 1000;
     public static final double SHORTEST_TIMER = 0.1;
     public static final double LONGEST_TIMER = 1440;
     public static final CrawlSettings DEFAULT =
-            new CrawlSettings(3, 45, EliminationConfig.Mode.PERMANENT, Difficulty.NORMAL);
+            new CrawlSettings(3, 45, EliminationConfig.Mode.PERMANENT, Difficulty.NORMAL, VerminAmount.NORMAL);
 
     public CrawlSettings {
         requireWithin("days until the Apocalypse", daysUntilApocalypse, FEWEST_DAYS, MOST_DAYS);
@@ -36,7 +38,8 @@ public record CrawlSettings(double daysUntilApocalypse, double floorTimerMinutes
                 read(property, DAYS_PROPERTY, Double::parseDouble, daysUntilApocalypse),
                 read(property, TIMER_PROPERTY, Double::parseDouble, floorTimerMinutes),
                 read(property, ELIMINATION_PROPERTY, text -> choice(EliminationConfig.Mode.values(), text), elimination),
-                read(property, DIFFICULTY_PROPERTY, text -> choice(Difficulty.values(), text), difficulty));
+                read(property, DIFFICULTY_PROPERTY, text -> choice(Difficulty.values(), text), difficulty),
+                read(property, VERMIN_PROPERTY, text -> choice(VerminAmount.values(), text), vermin));
     }
 
     private static <T> T read(Function<String, Optional<String>> property, String key, Function<String, T> parse, T otherwise) {
@@ -65,9 +68,9 @@ public record CrawlSettings(double daysUntilApocalypse, double floorTimerMinutes
     }
 
     public String describe() {
-        return String.format(Locale.ROOT, "%s days until the Apocalypse, Floor Timer %s minutes, Elimination %s, difficulty %s",
+        return String.format(Locale.ROOT, "%s days until the Apocalypse, Floor Timer %s minutes, Elimination %s, difficulty %s, Vermin %s",
                 number(daysUntilApocalypse), number(floorTimerMinutes), elimination.name().toLowerCase(Locale.ROOT),
-                difficulty.describe());
+                difficulty.describe(), vermin.describe());
     }
 
     public static String number(double value) {

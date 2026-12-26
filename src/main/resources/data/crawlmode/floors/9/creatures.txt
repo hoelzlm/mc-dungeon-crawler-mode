@@ -16,3 +16,7 @@ creature finale_corner_coach width=1.0 height=2.0 eye=1.6 speed=0.26 keep=8 voic
 creature finale_faceless_duke width=1.8 height=4.4 eye=3.3 speed=0.26 steady=100 lair=true voice=minecraft:entity.vindicator pitch=50
 creature finale_madame_flashpoint width=2.4 height=4.4 eye=3.2 speed=0.24 steady=100 lair=true voice=minecraft:entity.blaze pitch=55
 creature finale_undisputed width=2.4 height=4.8 eye=3.6 speed=0.27 steady=100 lair=true voice=minecraft:entity.ravager pitch=70
+
+# The Vermin, see vermin.txt.
+creature finale_stage_moth width=0.7 height=0.7 eye=0.4 speed=0.3 hover=0.9 behaviour=flyer voice=minecraft:entity.bat pitch=60
+creature finale_thrown_tomato width=0.7 height=0.8 eye=0.5 speed=0.28 voice=minecraft:entity.slime pitch=110

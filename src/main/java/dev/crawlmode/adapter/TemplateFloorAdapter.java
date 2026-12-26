@@ -36,6 +36,7 @@ import dev.crawlmode.engine.train.Timetable;
 import dev.crawlmode.engine.train.TrainLine;
 import dev.crawlmode.engine.train.TrainLines;
 import dev.crawlmode.engine.train.TrainRun;
+import dev.crawlmode.engine.vermin.Haunts;
 import dev.crawlmode.finale.FootlightRows;
 import dev.crawlmode.finale.Spectators;
 import dev.crawlmode.npc.NpcTypes;
@@ -108,9 +109,11 @@ final class TemplateFloorAdapter {
         private final Stairwells stairwells;
         private final List<SpawnPoint> arrivals;
         private final Set<Integer> quiet = new HashSet<>();
+        private final Haunts haunts;
         private List<Integer> told = List.of();
 
-        FloorState(FloorSpec spec, FloorLayout layout, FactionAreas areas, long seed, GateLook gate, List<SpawnPoint> arrivals) {
+        FloorState(FloorSpec spec, FloorLayout layout, FactionAreas areas, long seed, GateLook gate, List<SpawnPoint> arrivals, Haunts haunts) {
+            this.haunts = haunts;
             this.arrivals = arrivals;
             this.stairwells = new Stairwells(layout, gate, TemplateFloorAdapter::state);
             this.spec = spec;
@@ -204,6 +207,10 @@ final class TemplateFloorAdapter {
             }
             told = now;
             return Optional.of(SpawnPlanner.abundance(lairs, guard(), perRoom));
+        }
+
+        Haunts haunts() {
+            return haunts.awayFrom(quiet.stream().map(this::arrival).map(SpawnPoint::cell).toList());
         }
 
         ArrivalGuard guard() {
@@ -377,8 +384,9 @@ final class TemplateFloorAdapter {
         Set<CellPos> taken = new HashSet<>(BossAdapter.bossCells(spec.floor()));
         entrances.forEach(entrance -> taken.add(entrance.door().cell()));
         FloorStyle style = FloorStyle.shipped(spec);
-        FloorState state = new FloorState(spec, layout.with(entrances, style), areas, seed, style.gate(),
-                ArrivalPlanner.plan(layout, taken));
+        FloorLayout built = layout.with(entrances, style);
+        FloorState state = new FloorState(spec, built, areas, seed, style.gate(), ArrivalPlanner.plan(layout, taken),
+                new Haunts(built, BossAdapter.bossCells(spec.floor()), Set.of(), entrances.stream().map(Entrance::door).toList()));
         state.layout().cells().forEach(cell -> cell.template().paletteBlocks().forEach(TemplateFloorAdapter::state));
         FLOORS.put(spec.floor(), state);
         state.setSetChanges(new SetChanges(state.layout().cells(), BossAdapter.bossCells(spec.floor()), TemplateFloorAdapter::state));
@@ -394,6 +402,15 @@ final class TemplateFloorAdapter {
         BossAdapter.clear();
         FactionMobs.clear();
         STATES.clear();
+    }
+
+    static Optional<Haunts> hauntsOn(Level level) {
+        return stateOf(level).map(FloorState::haunts);
+    }
+
+    static boolean isLair(Level level, double x, double z) {
+        return Floors.numberOf(level).stream().anyMatch(floor ->
+                BossAdapter.bossCells(floor).contains(CellPos.containing((int) Math.floor(x), (int) Math.floor(z))));
     }
 
     static Optional<FloorLayout> layoutFor(Level level) {

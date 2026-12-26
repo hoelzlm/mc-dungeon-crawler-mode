@@ -48,7 +48,8 @@ public class FlyingCreature extends CrawlCreature {
 
     @Override
     protected Goal fightingGoal() {
-        return new CircleGoal(this, traits().keepDistance(), traits().flight());
+        return traits().keepsDistance() ? new CircleGoal(this, traits().keepDistance(), traits().flight())
+                : new BitingGoal(this);
     }
 
     @Override
@@ -116,6 +117,6 @@ public class FlyingCreature extends CrawlCreature {
 
     @Override
     protected SoundEvent getAmbientSound() {
-        return isNoGravity() ? SoundEvents.BEE_LOOP : null;
+        return Allegiance.isVermin(this) ? super.getAmbientSound() : isNoGravity() ? SoundEvents.BEE_LOOP : null;
     }
 }
