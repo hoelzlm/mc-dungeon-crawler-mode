@@ -103,7 +103,8 @@ dependencies {
     testImplementation platform('org.junit:junit-bom:5.13.4')
     testImplementation 'org.junit.jupiter:junit-jupiter'
     testImplementation 'com.tngtech.archunit:archunit-junit5:1.5.1'
-    testRuntimeOnly "com.google.code.gson:gson:${gson_version}"
+    testImplementation "com.google.code.gson:gson:${gson_version}"
+    testRuntimeOnly files(layout.buildDirectory.file("moddev/artifacts/minecraft-patched-${neo_version}.jar"))
     testRuntimeOnly 'org.junit.platform:junit-platform-launcher'
 }
 

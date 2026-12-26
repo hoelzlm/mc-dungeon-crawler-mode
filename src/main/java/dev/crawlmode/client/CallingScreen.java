@@ -11,6 +11,7 @@ import dev.crawlmode.magic.Magic;
 import dev.crawlmode.network.ChooseCallingPayload;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Optional;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.screens.Screen;
@@ -20,30 +21,23 @@ import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 import net.minecraft.util.ARGB;
-import net.minecraft.util.FormattedCharSequence;
 import net.minecraft.world.item.ItemStack;
 import net.neoforged.neoforge.client.network.ClientPacketDistributor;
 
 final class CallingScreen extends Screen {
-    private static final int GAP = 6;
-    private static final int WIDEST_CARD = 170;
-    private static final int CARD_HEIGHT = 196;
-    private static final int HEADER = 26;
-    private static final int PADDING = 8;
-    private static final int LINE = 9;
-    private static final int PART_GAP = 4;
-    private static final int ICON = 32;
-    private static final int GIFT_ICON = 16;
-    private static final int BUTTON_HEIGHT = 18;
     private static final int TICKS_BEFORE_A_CLICK_COUNTS = 12;
     private static final int HEADER_BACKGROUND = 0xF0181622;
     private static final int TEXT = 0xFFFFFFFF;
     private static final int QUIET_TEXT = 0xFFB4B4C0;
     private static final int REASON_TEXT = 0xFFFFD04A;
     private static final int STAT_TEXT = 0xFF8CE68C;
+    private static final int SCROLL_BAR = 0xFF9090A0;
+    private static final int COLOUR_BAR_END = 6;
 
     private final List<Button> buttons = new ArrayList<>();
     private int openFor;
+    private int scroll;
+    private CallingLayout layout;
 
     private final List<Card> cards;
 
@@ -85,28 +79,54 @@ final class CallingScreen extends Screen {
         };
     }
 
-    private int cardWidth() {
-        return Math.min(WIDEST_CARD, (width - GAP) / Math.max(1, cards.size()) - GAP);
+    private static CallingLayout.Words words(Card card) {
+        Calling calling = card.calling();
+        return switch (card) {
+            case Card.Offer offer -> {
+                List<Component> stats = new ArrayList<>();
+                calling.stats().forEach((stat, change) -> stats.add(Component.translatable("screen.crawlmode.calling.stat", change,
+                        Component.translatable("stat.crawlmode." + stat.key() + ".name"))));
+                List<CallingLayout.Part> parts = List.of(
+                        part(CallingLayout.Kind.REASON,
+                                Component.translatable("screen.crawlmode.calling.because", offer.reason())),
+                        part(CallingLayout.Kind.TEXT, Component.literal(calling.text())),
+                        part(CallingLayout.Kind.STATS, stats.stream()
+                                .reduce((one, other) -> Component.empty().append(one).append(", ").append(other))
+                                .orElse(Component.empty())));
+                yield switch (calling.gift()) {
+                    case Gift.Spell spell -> new CallingLayout.Words(calling.name(), parts, 1, Magic.rules().find(spell.id())
+                            .map(known -> Component.translatable("screen.crawlmode.calling.gift.spell", known.name()).getString()));
+                    case Gift.Items items -> new CallingLayout.Words(calling.name(), parts, items.items().size(),
+                            items.items().size() == 1
+                                    ? Optional.of(stack(items.items().getFirst()).getHoverName().getString()) : Optional.empty());
+                };
+            }
+            case Card.Growth growth -> new CallingLayout.Words(growth.improvement().name(), List.of(
+                    part(CallingLayout.Kind.TEXT, Component.literal(growth.improvement().text())),
+                    part(CallingLayout.Kind.QUIET, Component.translatable("screen.crawlmode.calling.until_now", calling.text()))),
+                    0, Optional.empty());
+        };
     }
 
-    private int cardLeft(int index) {
-        int all = cards.size() * (cardWidth() + GAP) - GAP;
-        return (width - all) / 2 + index * (cardWidth() + GAP);
+    private static CallingLayout.Part part(CallingLayout.Kind kind, Component text) {
+        return new CallingLayout.Part(kind, text.getString());
     }
 
-    private int cardTop() {
-        return (height - HEADER - CARD_HEIGHT) / 2 + HEADER;
+    private static ItemStack stack(LootItem item) {
+        return new ItemStack(BuiltInRegistries.ITEM.getValue(Identifier.parse(item.id())), item.count());
     }
 
     @Override
     protected void init() {
         buttons.clear();
+        layout = CallingLayout.of(width, height, cards.stream().map(CallingScreen::words).toList(), font::width);
+        scroll = layout.scrolled(scroll, 0);
         for (int i = 0; i < cards.size(); i++) {
             String id = cards.get(i).id();
             buttons.add(addRenderableWidget(Button.builder(Component.translatable("screen.crawlmode.calling.choose"),
                             button -> ClientPacketDistributor.sendToServer(new ChooseCallingPayload(id)))
-                    .bounds(cardLeft(i) + PADDING, cardTop() + CARD_HEIGHT - PADDING - BUTTON_HEIGHT, cardWidth() - 2 * PADDING,
-                            BUTTON_HEIGHT)
+                    .bounds(layout.cardLeft(i) + CallingLayout.PADDING, layout.top() + layout.buttonTop(),
+                            layout.cardWidth() - 2 * CallingLayout.PADDING, CallingLayout.BUTTON_HEIGHT)
                     .build()));
         }
         refreshButtons();
@@ -128,89 +148,76 @@ final class CallingScreen extends Screen {
     @Override
     public void extractBackground(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTick) {
         super.extractBackground(graphics, mouseX, mouseY, partialTick);
-        int all = cards.size() * (cardWidth() + GAP) - GAP;
-        graphics.fill(cardLeft(0), cardTop() - HEADER, cardLeft(0) + all, cardTop() - 2, HEADER_BACKGROUND);
-        graphics.centeredText(font, title, width / 2, cardTop() - HEADER + 3, TEXT);
+        int headerTop = layout.top() - CallingLayout.HEADER;
+        graphics.fill(layout.left(), headerTop, layout.left() + layout.width(), layout.top() - 2, HEADER_BACKGROUND);
+        graphics.centeredText(font, title, width / 2, headerTop + 3, TEXT);
         graphics.centeredText(font, Component.translatable("screen.crawlmode.calling.time", CallingClient.secondsLeft()), width / 2,
-                cardTop() - HEADER + 14, REASON_TEXT);
+                headerTop + 14, REASON_TEXT);
         for (int i = 0; i < cards.size(); i++) {
-            int y = drawHead(graphics, cards.get(i), cardLeft(i));
-            switch (cards.get(i)) {
-                case Card.Offer offer -> drawOffer(graphics, offer.calling(), offer.reason(), cardLeft(i), y);
-                case Card.Growth growth -> {
-                    int below = drawWrapped(graphics, Component.literal(growth.improvement().text()), cardLeft(i), y, TEXT);
-                    drawWrapped(graphics, Component.translatable("screen.crawlmode.calling.until_now", growth.calling().text()),
-                            cardLeft(i), below, QUIET_TEXT);
-                }
-            }
+            drawCard(graphics, cards.get(i), layout.faces().get(i), layout.cardLeft(i));
         }
     }
 
-    private int drawHead(GuiGraphicsExtractor graphics, Card card, int left) {
+    private void drawCard(GuiGraphicsExtractor graphics, Card card, CallingLayout.Face face, int left) {
         Calling calling = card.calling();
-        int top = cardTop();
-        int cardWidth = cardWidth();
-        graphics.blitSprite(RenderPipelines.GUI_TEXTURED, CharacterSheetScreen.PANEL, left, top, cardWidth, CARD_HEIGHT);
-        graphics.fill(left + 4, top + 4, left + cardWidth - 4, top + 6, ARGB.opaque(calling.colour()));
-        int middle = left + cardWidth / 2;
-        graphics.blitSprite(RenderPipelines.GUI_TEXTURED, CallingClient.icon(calling), middle - ICON / 2, top + 9, ICON, ICON);
-        int y = top + 9 + ICON + 3;
-        String name = switch (card) {
-            case Card.Offer ignored -> calling.name();
-            case Card.Growth growth -> growth.improvement().name();
-        };
-        for (FormattedCharSequence line : font.split(Component.literal(name), cardWidth - 2 * PADDING)) {
-            graphics.centeredText(font, line, middle, y, Mesh.mix(calling.colour(), TEXT, 0.4F));
-            y += LINE;
+        int top = layout.top();
+        int cardWidth = layout.cardWidth();
+        graphics.blitSprite(RenderPipelines.GUI_TEXTURED, CharacterSheetScreen.PANEL, left, top, cardWidth, layout.cardHeight());
+        graphics.fill(left + 4, top + 4, left + cardWidth - 4, top + COLOUR_BAR_END, ARGB.opaque(calling.colour()));
+        graphics.enableScissor(left, top + COLOUR_BAR_END, left + cardWidth, top + layout.bodyBottom());
+        int from = top - scroll;
+        graphics.blitSprite(RenderPipelines.GUI_TEXTURED, CallingClient.icon(calling),
+                left + (cardWidth - CallingLayout.ICON) / 2, from + CallingLayout.ICON_TOP, CallingLayout.ICON, CallingLayout.ICON);
+        for (CallingLayout.Line line : face.lines()) {
+            int colour = switch (line.kind()) {
+                case NAME -> Mesh.mix(calling.colour(), TEXT, 0.4F);
+                case REASON -> REASON_TEXT;
+                case TEXT -> TEXT;
+                case STATS -> STAT_TEXT;
+                case QUIET -> QUIET_TEXT;
+            };
+            graphics.text(font, line.text(), left + line.x(), from + line.y(), colour);
         }
-        return y + PART_GAP;
-    }
-
-    private void drawOffer(GuiGraphicsExtractor graphics, Calling calling, String reason, int left, int from) {
-        int top = cardTop();
-        int cardWidth = cardWidth();
-        int y = drawWrapped(graphics, Component.translatable("screen.crawlmode.calling.because", reason), left, from, REASON_TEXT);
-        y = drawWrapped(graphics, Component.literal(calling.text()), left, y, TEXT);
-        List<Component> stats = new ArrayList<>();
-        calling.stats().forEach((stat, change) -> stats.add(Component.translatable("screen.crawlmode.calling.stat", change,
-                Component.translatable("stat.crawlmode." + stat.key() + ".name"))));
-        drawWrapped(graphics, stats.stream().reduce((one, other) -> Component.empty().append(one).append(", ").append(other))
-                .orElse(Component.empty()), left, y, STAT_TEXT);
-        drawGift(graphics, calling.gift(), left + PADDING, top + CARD_HEIGHT - PADDING - BUTTON_HEIGHT - GIFT_ICON - 3,
-                cardWidth - 2 * PADDING);
-    }
-
-    private int drawWrapped(GuiGraphicsExtractor graphics, Component text, int left, int top, int colour) {
-        int y = top;
-        for (FormattedCharSequence line : font.split(text, cardWidth() - 2 * PADDING)) {
-            graphics.text(font, line, left + PADDING, y, colour);
-            y += LINE;
+        if (card instanceof Card.Offer) {
+            drawGift(graphics, calling.gift(), left + CallingLayout.PADDING, from + face.giftTop()
+                    + (face.giftHeight() - CallingLayout.GIFT_ICON) / 2);
         }
-        return y + PART_GAP;
+        graphics.disableScissor();
+        drawScrollBar(graphics, left + cardWidth - 5);
     }
 
-    private void drawGift(GuiGraphicsExtractor graphics, Gift gift, int left, int top, int width) {
+    private void drawScrollBar(GuiGraphicsExtractor graphics, int left) {
+        if (layout.scrollRange() == 0) {
+            return;
+        }
+        int top = layout.top() + COLOUR_BAR_END;
+        int track = layout.bodyBottom() - COLOUR_BAR_END;
+        int thumb = track * track / (track + layout.scrollRange());
+        int y = top + (track - thumb) * scroll / layout.scrollRange();
+        graphics.fill(left, y, left + 2, y + thumb, SCROLL_BAR);
+    }
+
+    private void drawGift(GuiGraphicsExtractor graphics, Gift gift, int left, int top) {
         switch (gift) {
-            case Gift.Spell spell -> {
-                graphics.blitSprite(RenderPipelines.GUI_TEXTURED, Identifier.fromNamespaceAndPath(CrawlMode.MOD_ID, "spell/" + spell.id()),
-                        left, top, GIFT_ICON, GIFT_ICON);
-                Magic.rules().find(spell.id()).ifPresent(known -> graphics.text(font,
-                        Component.translatable("screen.crawlmode.calling.gift.spell", known.name()), left + GIFT_ICON + 3, top + 4,
-                        QUIET_TEXT));
-            }
+            case Gift.Spell spell -> graphics.blitSprite(RenderPipelines.GUI_TEXTURED,
+                    Identifier.fromNamespaceAndPath(CrawlMode.MOD_ID, "spell/" + spell.id()), left, top,
+                    CallingLayout.GIFT_ICON, CallingLayout.GIFT_ICON);
             case Gift.Items items -> {
                 int x = left;
                 for (LootItem item : items.items()) {
-                    ItemStack stack = new ItemStack(BuiltInRegistries.ITEM.getValue(Identifier.parse(item.id())), item.count());
+                    ItemStack stack = stack(item);
                     graphics.item(stack, x, top);
                     graphics.itemDecorations(font, stack, x, top);
-                    x += GIFT_ICON + 3;
-                    if (items.items().size() == 1 && font.width(stack.getHoverName()) <= width - GIFT_ICON - 3) {
-                        graphics.text(font, stack.getHoverName(), x, top + 4, QUIET_TEXT);
-                    }
+                    x += CallingLayout.GIFT_STEP;
                 }
             }
         }
+    }
+
+    @Override
+    public boolean mouseScrolled(double x, double y, double scrollX, double scrollY) {
+        scroll = layout.scrolled(scroll, (int) Math.round(-scrollY * CallingLayout.LINE));
+        return true;
     }
 
     @Override
@@ -223,6 +230,10 @@ final class CallingScreen extends Screen {
     public boolean keyPressed(KeyEvent event) {
         if (CallingClient.KEY.matches(event)) {
             onClose();
+            return true;
+        }
+        if (layout.scrollRange() > 0 && (event.isUp() || event.isDown())) {
+            scroll = layout.scrolled(scroll, event.isUp() ? -CallingLayout.LINE : CallingLayout.LINE);
             return true;
         }
         return super.keyPressed(event);
