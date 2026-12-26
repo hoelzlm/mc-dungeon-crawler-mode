@@ -47,7 +47,7 @@ final class BalanceGameTests {
     private static final double CARELESS = 0;
     private static final int ROUNDS = Integer.getInteger("crawlmode.balance.rounds", 1);
     private static final int ONLY_FLOOR = Integer.getInteger("crawlmode.balance.floor", 0);
-    private static final int ROUNDS_PER_ROOM = Math.max(ROUNDS, 5);
+    private static final int ROUNDS_PER_ROOM = Math.max(ROUNDS, 20);
     private static final int ROUNDS_PER_BOSS = Math.max(ROUNDS, 2);
     private static final int ABOVE_THE_FLOOR = 150;
     private static final List<String> CALLING_AND_IMPROVEMENT = List.of("sore_loser", "long_list");
