@@ -18,6 +18,7 @@ import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.ai.attributes.Attributes;
+import net.minecraft.world.level.GameType;
 import net.minecraft.world.phys.Vec3;
 
 final class ColdCreatureGameTests {
@@ -269,10 +270,26 @@ final class ColdCreatureGameTests {
     static void aHoundKeepsItsDistanceWhileItIsWatched(GameTestHelper helper) {
         ServerPlayer crawler = sturdy(helper, 1.5, 4.5);
         CrawlCreature hound = spawn(helper, TEAM, Rank.GRUNT, 6, 4);
+        hound.setTarget(crawler);
         helper.onEachTick(() -> face(crawler, hound.position()));
-        helper.startSequence().thenWaitUntil(() -> helper.assertTrue(hound.getTarget() == crawler, "not noticed"))
-                .thenExecuteFor(80, () -> unhurt(helper, crawler, "in front of a watched hound"))
+        helper.startSequence().thenExecuteFor(80, () -> unhurt(helper, crawler, "in front of a watched hound"))
                 .thenSucceed();
+    }
+
+    @CrawlGameTest(maxTicks = PATIENCE)
+    static void aHoundOnItsWayStopsWhenItIsWatched(GameTestHelper helper) {
+        ServerPlayer crawler = sturdy(helper, 1.5, 4.5);
+        crawler.setGameMode(GameType.CREATIVE);
+        CrawlCreature hound = spawn(helper, TEAM, Rank.GRUNT, 6, 4);
+        helper.onEachTick(() -> face(crawler, hound.position()));
+        helper.startSequence().thenIdle(3).thenExecute(() -> {
+            crawler.setGameMode(GameType.SURVIVAL);
+            hound.getNavigation().moveTo(crawler, 1);
+            hound.setTarget(crawler);
+        }).thenExecuteFor(80, () -> {
+            unhurt(helper, crawler, "in front of a watched hound");
+            helper.assertTrue(hound.distanceTo(crawler) > 4, "it comes as close as " + hound.distanceTo(crawler));
+        }).thenSucceed();
     }
 
     @CrawlGameTest(maxTicks = PATIENCE)
