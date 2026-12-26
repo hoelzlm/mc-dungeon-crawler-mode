@@ -253,6 +253,15 @@ final class BossGameTests {
 
     @CrawlGameTest(ownCrawl = true, maxTicks = LONG)
     static void aBossThatLeapsOntoAPropDoesNotStayUpThere(GameTestHelper helper) {
+        landsOnAProp(helper, 4);
+    }
+
+    @CrawlGameTest(ownCrawl = true, maxTicks = LONG)
+    static void aBossWhoseLastStepOffAPropIsAShortOneDoesNotStayUpThere(GameTestHelper helper) {
+        landsOnAProp(helper, 4.1);
+    }
+
+    private static void landsOnAProp(GameTestHelper helper, double prey) {
         Fight fight = new Fight(helper, "backlot_props");
         AtomicBoolean seeking = new AtomicBoolean(true);
         helper.onEachTick(() -> {
@@ -262,14 +271,14 @@ final class BossGameTests {
         });
         fight.until(fight.until(fight.fighting(), "it never leaps", () -> fight.winds(AbilityKind.LEAP)).thenExecute(() -> {
             seeking.set(false);
-            fight.boss.teleportTo(fight.origin.x + 10, fight.origin.y + 1, fight.origin.z + 7.5);
-            fight.stand(fight.origin.add(4, 1, 7.5));
+            fight.boss.teleportTo(fight.origin.x + 9, fight.origin.y + 1, fight.origin.z + 7.5);
+            fight.stand(fight.origin.add(prey, 1, 7.5));
             fight.arena.set(4, 1, 7, Blocks.STONE);
             fight.arena.set(4, 2, 7, Blocks.STONE);
         }), "it never lands on the prop", () -> fight.boss.onGround() && fight.boss.getY() > fight.origin.y + 2.5)
-                .thenWaitUntil(() -> helper.assertTrue(fight.winds(AbilityKind.BACKLOT_STAND_IN), "no Body Double"))
+                .thenWaitUntil(() -> helper.assertTrue(fight.boss.isWindingUp(), "it never attacks again"))
                 .thenExecute(() -> helper.assertTrue(fight.boss.getY() < fight.origin.y + 1.5,
-                        "it winds up Body Double " + (fight.boss.getY() - fight.origin.y - 1) + " above the floor"))
+                        "it winds up " + fight.boss.act().orElseThrow() + " " + (fight.boss.getY() - fight.origin.y - 1) + " above the floor"))
                 .thenSucceed();
     }
 

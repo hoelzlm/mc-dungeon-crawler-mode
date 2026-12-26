@@ -3,6 +3,7 @@ package dev.crawlmode.creature;
 import dev.crawlmode.engine.faction.Ability;
 import dev.crawlmode.engine.faction.AbilityKind;
 import dev.crawlmode.engine.faction.Leap;
+import dev.crawlmode.engine.faction.Stride;
 import java.util.HashSet;
 import java.util.Optional;
 import java.util.Set;
@@ -83,8 +84,8 @@ final class Maneuvers {
             return;
         }
         clear.get().ifPresent(spot -> {
-            Vec3 way = spot.subtract(mob.position()).multiply(1, 0, 1).normalize().scale(STEPS_OFF);
-            mob.setDeltaMovement(way.x, mob.horizontalCollision ? HOPS : mob.getDeltaMovement().y, way.z);
+            Stride stride = Stride.towards(spot.x - mob.getX(), spot.z - mob.getZ(), STEPS_OFF);
+            mob.setDeltaMovement(stride.x(), mob.horizontalCollision ? HOPS : mob.getDeltaMovement().y, stride.z());
         });
     }
 
