@@ -3,6 +3,7 @@ package dev.crawlmode.gametest;
 import static dev.crawlmode.gametest.CreatureGameTests.PATIENCE;
 import static dev.crawlmode.gametest.CreatureGameTests.crawler;
 import static dev.crawlmode.gametest.CreatureGameTests.fights;
+import static dev.crawlmode.gametest.CreatureGameTests.isHurtBy;
 import static dev.crawlmode.gametest.CreatureGameTests.onlyAbilities;
 import static dev.crawlmode.gametest.CreatureGameTests.spawn;
 
@@ -112,11 +113,6 @@ final class BacklotCreatureGameTests {
     private static List<GroundMark> marks(GameTestHelper helper, GroundMark.Form form) {
         return helper.getLevel().getEntities(CreatureTypes.GROUND_MARK.get(),
                 AABB.ofSize(helper.absoluteVec(new Vec3(4.5, 2, 4.5)), 16, 6, 16), mark -> mark.form() == form);
-    }
-
-    private static boolean isHurtBy(ServerPlayer crawler, CrawlCreature creature) {
-        return crawler.getHealth() < crawler.getMaxHealth() && crawler.getLastDamageSource() != null
-                && crawler.getLastDamageSource().getEntity() == creature;
     }
 
     private static void assertUnhurt(GameTestHelper helper, ServerPlayer crawler, CrawlCreature by) {

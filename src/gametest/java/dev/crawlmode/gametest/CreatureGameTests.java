@@ -61,6 +61,11 @@ final class CreatureGameTests {
         return mob;
     }
 
+    static boolean isHurtBy(ServerPlayer crawler, CrawlCreature creature) {
+        return crawler.getHealth() < crawler.getMaxHealth() && crawler.getLastDamageSource() != null
+                && crawler.getLastDamageSource().getEntity() == creature;
+    }
+
     static void succeedWhenHurt(GameTestHelper helper, LivingEntity victim, Mob attacker) {
         helper.onEachTick(() -> {
             if (victim.getLastDamageSource() != null && victim.getLastDamageSource().getEntity() != attacker) {

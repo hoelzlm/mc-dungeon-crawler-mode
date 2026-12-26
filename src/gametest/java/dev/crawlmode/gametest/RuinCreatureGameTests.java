@@ -4,6 +4,7 @@ import static dev.crawlmode.gametest.CreatureGameTests.PATIENCE;
 import static dev.crawlmode.gametest.CreatureGameTests.crawler;
 import static dev.crawlmode.gametest.CreatureGameTests.factions;
 import static dev.crawlmode.gametest.CreatureGameTests.fights;
+import static dev.crawlmode.gametest.CreatureGameTests.isHurtBy;
 import static dev.crawlmode.gametest.CreatureGameTests.onlyAbilities;
 import static dev.crawlmode.gametest.CreatureGameTests.spawn;
 import static dev.crawlmode.gametest.CreatureGameTests.strikesFrom;
@@ -109,7 +110,7 @@ final class RuinCreatureGameTests {
                 watch.faded = false;
                 watch.solidFor++;
             }
-            boolean hurt = crawler.getHealth() < crawler.getMaxHealth();
+            boolean hurt = isHurtBy(crawler, ghost);
             crawler.setHealth(crawler.getMaxHealth());
             helper.assertFalse(hurt && wasFaded && watch.faded, "struck while faded");
             boolean returnedBefore = watch.fades > (watch.faded ? 1 : 0);

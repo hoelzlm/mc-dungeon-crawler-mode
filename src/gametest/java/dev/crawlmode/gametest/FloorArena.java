@@ -4,6 +4,7 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
+import java.util.concurrent.atomic.AtomicBoolean;
 import net.minecraft.core.BlockPos;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.server.level.ServerLevel;
@@ -50,6 +51,10 @@ record FloorArena(GameTestHelper helper, ServerPlayer crawler, ServerLevel level
 
     boolean isAwake() {
         return Awake.at(helper, level, origin, origin.offset(SIZE, 0, SIZE));
+    }
+
+    private boolean ticks() {
+        return Awake.ticks(level, origin, origin.offset(SIZE, 0, SIZE));
     }
 
     void requireAwake() {
@@ -112,7 +117,18 @@ record FloorArena(GameTestHelper helper, ServerPlayer crawler, ServerLevel level
     }
 
     Mob monster(double x, double z) {
-        return spawn(EntityTypes.HUSK, x, z);
+        Mob monster = spawn(EntityTypes.HUSK, x, z);
+        if (!ticks()) {
+            monster.setNoAi(true);
+            AtomicBoolean waiting = new AtomicBoolean(true);
+            helper.onEachTick(() -> {
+                if (waiting.get() && ticks()) {
+                    waiting.set(false);
+                    monster.setNoAi(false);
+                }
+            });
+        }
+        return monster;
     }
 
     Mob broadDummy(double x, double z) {
@@ -133,7 +149,7 @@ record FloorArena(GameTestHelper helper, ServerPlayer crawler, ServerLevel level
     }
 
     Mob dummy(double x, double z) {
-        Mob monster = monster(x, z);
+        Mob monster = spawn(EntityTypes.HUSK, x, z);
         monster.setNoAi(true);
         return monster;
     }

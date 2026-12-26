@@ -15,10 +15,14 @@ public final class Awake {
     private Awake() {}
 
     public static boolean at(GameTestHelper helper, ServerLevel level, BlockPos... places) {
-        boolean ticking = List.of(places).stream().allMatch(level::isPositionEntityTicking);
+        boolean ticking = ticks(level, places);
         if (!ticking) {
             LockSupport.parkNanos((helper.getTick() < TICKS_OF_SHORT_WAITS ? SHORT_WAIT : LONG_WAIT).toNanos());
         }
         return ticking;
+    }
+
+    static boolean ticks(ServerLevel level, BlockPos... places) {
+        return List.of(places).stream().allMatch(level::isPositionEntityTicking);
     }
 }
