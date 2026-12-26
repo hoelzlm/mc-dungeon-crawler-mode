@@ -38,8 +38,7 @@ final class NightTrainGameTests {
         FloorArena arena = FloorArena.enter(helper);
         ServerPlayer onTrack = arena.companion(7.5, 8);
         ServerPlayer beside = arena.companion(7.5, 11);
-        Mob monster = arena.monster(10.5, 8);
-        monster.setNoAi(true);
+        Mob monster = arena.dummy(10.5, 8);
         Mob boss = arena.boss(4.5, 8);
         LivingEntity pet = arena.pet(12.5, 8);
         helper.startSequence().thenWaitUntil(arena::requireAwake).thenExecute(() -> depart(arena, true)).thenIdle(NOTICE).thenExecute(() -> {

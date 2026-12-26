@@ -327,7 +327,7 @@ final class CallingGameTests {
                 .thenExecute(() -> {
                     monster[0].setTarget(crawler);
                     helper.assertTrue(monster[0].getTarget() == crawler, "the truce goes on");
-                    helper.assertTrue(hurtByMonster(crawler), "the truce goes on");
+                    helper.assertTrue(hurtByOneOf(BLOWS_NO_CALLING_DODGES, crawler), "the truce goes on");
                     helper.assertTrue(strike(crawler, monster[0], 1), "the truce goes on");
                 })
                 .thenSucceed();
