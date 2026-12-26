@@ -108,6 +108,10 @@ _Avoid_: Veteran
 The rarest non-boss rank of a **Faction**, a magic-using fighter that supports others.
 _Avoid_: Captain, mage
 
+**Vermin**:
+Weak monsters of no **Faction** that roam corridors, the start and cleared rooms of a **Floor** in packs of one to three and come to **Crawlers** who move about. They give a little experience, less the higher a **Crawler** stands, and count for no gate and no **Achievement**.
+_Avoid_: trash mob, floor mob, critter
+
 **Boss**:
 The top rank of a **Faction**, optional and not guarding a **Stairwell**. Defeating it opens a larger area of the **Floor** and may reveal a **Stairwell**, which only those who struck it at the end and the **Party** of whoever finished it are told; the opened way is there for all.
 _Avoid_: Guardian, miniboss

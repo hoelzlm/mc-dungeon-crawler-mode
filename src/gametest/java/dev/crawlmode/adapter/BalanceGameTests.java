@@ -2,6 +2,7 @@ package dev.crawlmode.adapter;
 
 import com.mojang.logging.LogUtils;
 import dev.crawlmode.adapter.SparringBout.Result;
+import dev.crawlmode.creature.Allegiance;
 import dev.crawlmode.engine.boss.Bosses;
 import dev.crawlmode.engine.faction.Faction;
 import dev.crawlmode.engine.faction.Rank;
@@ -10,6 +11,8 @@ import dev.crawlmode.engine.floorgen.CellPos;
 import dev.crawlmode.engine.floorgen.FloorLayout;
 import dev.crawlmode.engine.floorgen.FloorSpec;
 import dev.crawlmode.engine.floorgen.FloorTemplate;
+import dev.crawlmode.engine.vermin.VerminKind;
+import dev.crawlmode.engine.vermin.VerminKinds;
 import dev.crawlmode.gametest.CrawlGameTest;
 import dev.crawlmode.gametest.Crawls;
 import dev.crawlmode.gametest.MockCrawlers;
@@ -225,6 +228,17 @@ final class BalanceGameTests {
             SparringGear gear = SparringGear.arriving(spec);
             SparringGear better = SparringGear.later(spec);
             List<Match> bosses = new ArrayList<>();
+            for (VerminKind kind : VerminKinds.shipped().forFloor(spec.floor())) {
+                String vermin = Allegiance.VERMIN + " " + kind.id();
+                Match one = card.match(gear, CAREFUL, vermin);
+                Match three = card.match(gear, CAREFUL, vermin, vermin, vermin);
+                judges.add(() -> between(helper, one, HEALTH_BARS, Result::healthBars, 0, 0.2));
+                judges.add(() -> between(helper, three, HEALTH_BARS, Result::healthBars, 0, 0.5));
+                if (spec.floor() == 1) {
+                    Match bare = card.match(SparringGear.BARE_HANDS, CAREFUL, vermin);
+                    judges.add(() -> between(helper, bare, HEALTH_BARS, Result::healthBars, 0, 0.6));
+                }
+            }
             for (Faction faction : FactionMobs.factions().forFloor(spec.floor())) {
                 String grunt = foe(faction, Rank.GRUNT);
                 String elite = foe(faction, Rank.ELITE);

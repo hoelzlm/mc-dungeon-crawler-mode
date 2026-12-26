@@ -9,6 +9,7 @@ import java.util.UUID;
 import java.util.function.BiConsumer;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.tags.DamageTypeTags;
+import net.minecraft.world.entity.LivingEntity;
 import net.neoforged.bus.api.EventPriority;
 import net.neoforged.neoforge.common.NeoForge;
 import net.neoforged.neoforge.event.entity.item.ItemTossEvent;
@@ -47,7 +48,8 @@ final class Filming {
     }
 
     private void onDeath(LivingDeathEvent event) {
-        if (!Monsters.isMonster(event.getEntity()) || Allegiance.isUnpaid(event.getEntity())) {
+        if (!Monsters.isMonster(event.getEntity()) || Allegiance.isUnpaid(event.getEntity())
+                || Allegiance.isVermin(event.getEntity())) {
             return;
         }
         if (event.getSource().getEntity() instanceof CrawlPet pet && pet.getOwnerReference() != null) {
@@ -64,14 +66,15 @@ final class Filming {
         }
         if (event.getSource().is(DamageTypeTags.IS_FALL)) {
             film.accept(crawler.getUUID(), Deed.FALL);
-        } else if (Crew.culprit(event).isPresent() && Sidesteps.emptySlots(crawler) >= BARELY_DRESSED) {
+        } else if (Crew.culprit(event).filter(monster -> !Allegiance.isVermin(monster)).isPresent() && Sidesteps.emptySlots(crawler) >= BARELY_DRESSED) {
             film.accept(crawler.getUUID(), Deed.BARE_SKIN);
         }
     }
 
     private void onBlock(LivingShieldBlockEvent event) {
         if (event.getBlocked() && event.getBlockedDamage() > 0 && event.getEntity() instanceof ServerPlayer crawler
-                && Monsters.isMonster(event.getDamageSource().getEntity())) {
+                && event.getDamageSource().getEntity() instanceof LivingEntity monster && Monsters.isMonster(monster)
+                && !Allegiance.isVermin(monster)) {
             film.accept(crawler.getUUID(), Deed.BLOCK);
         }
     }

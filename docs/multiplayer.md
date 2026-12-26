@@ -81,6 +81,7 @@ Edit these lines in `server.properties` while the server is stopped. Leave the o
 Once the server has run (step 6 above, with the EULA accepted) the folder `config` holds `crawlmode-settings.toml`. Edit it while the server is stopped.
 
 - `daysUntilApocalypse = 3.0` starts the Crawl by itself after three Minecraft days, one hour with players online. If your friends arrive at different times, set it to `100.0` and start the Crawl yourself (below).
+- `vermin` sets how many weak monsters roam between the Factions. A group meets more of them than one alone, but not as many times more as it has people: ten together meet a little over three times as many, and share the experience. Set it to `FEW` if a full server struggles, to `MANY` if your friends are bored in the corridors.
 - `floorTimerMinutes`, `elimination` and `difficulty` are explained in the [README](../README.md#settings). Decide them before the Apocalypse. With `elimination = "PERMANENT"`, the default, a dead friend can only watch.
 
 ### Who may join, and operators

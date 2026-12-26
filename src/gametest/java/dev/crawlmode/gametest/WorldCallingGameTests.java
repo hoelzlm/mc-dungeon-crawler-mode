@@ -11,6 +11,7 @@ import static dev.crawlmode.gametest.CallingGameTests.view;
 
 import dev.crawlmode.arms.Arms;
 import dev.crawlmode.calling.Donations;
+import dev.crawlmode.creature.Allegiance;
 import dev.crawlmode.engine.calling.CallingOffer;
 import dev.crawlmode.engine.calling.CallingView;
 import dev.crawlmode.network.ChooseSpellPayload;
@@ -525,6 +526,32 @@ final class WorldCallingGameTests {
             crawler.hurtServer(crawler.level(), crawler.damageSources().fall(), 1);
         }
         thenOffered(helper, helper.startSequence(), crawler, Set.of("serial_litterbug", "underdressed_dancer", "walking_safety_violation"));
+    }
+
+    @CrawlGameTest(ownCrawl = true, maxTicks = 6000)
+    static void bitesOfVerminAreNotOnTheRecord(GameTestHelper helper) {
+        FloorArena arena = FloorArena.enter(helper);
+        ServerPlayer crawler = arena.crawler();
+        Mob vermin = arena.dummy(4.5, 6.5);
+        Allegiance.enlistVermin(vermin);
+        for (int i = 0; i < 60; i++) {
+            hitBy(crawler, vermin, 1);
+            crawler.setHealth(crawler.getMaxHealth());
+        }
+        crawler.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(Items.SHIELD));
+        awake(helper, arena)
+                .thenExecute(() -> ArmsBench.use(crawler)).thenIdle(12)
+                .thenExecute(() -> {
+                    helper.assertTrue(crawler.isBlocking(), "the shield is not up");
+                    for (int i = 0; i < 100; i++) {
+                        ArmsBench.strikeBack(crawler, vermin, 1);
+                    }
+                    Crawls.visitFloor(crawler, 3);
+                })
+                .thenWaitUntil(() -> helper.assertTrue(view(crawler) instanceof CallingView.Choosing, "no Calling is on offer"))
+                .thenExecute(() -> ((CallingView.Choosing) view(crawler)).offers().forEach(offer ->
+                        helper.assertFalse(offer.reason().startsWith("you took") || offer.reason().startsWith("you hid"), offer.toString())))
+                .thenSucceed();
     }
 
     @CrawlGameTest(ownCrawl = true, maxTicks = 6000)

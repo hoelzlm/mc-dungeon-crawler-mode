@@ -17,3 +17,7 @@ creature backlot_breakneck_bruno width=2.2 height=3.4 eye=2.9 speed=0.25 steady=
 creature backlot_old_zipperback width=2.7 height=3.8 eye=3.0 speed=0.23 steady=100 lair=true voice=minecraft:entity.hoglin pitch=60
 creature backlot_auteur width=2.4 height=4.6 eye=3.7 speed=0.23 keep=6 steady=100 lair=true behaviour=machine voice=minecraft:entity.evoker pitch=75
 creature backlot_stand_in width=0.7 height=2.0 eye=1.6 speed=0.01 steady=100 voice=minecraft:entity.snow_golem pitch=60
+
+# The Vermin, see vermin.txt.
+creature backlot_gaffer_roach width=0.7 height=0.5 eye=0.3 speed=0.31 voice=minecraft:entity.silverfish pitch=50
+creature backlot_rubber_chicken width=0.6 height=1.2 eye=1.0 speed=0.28 voice=minecraft:entity.chicken pitch=190

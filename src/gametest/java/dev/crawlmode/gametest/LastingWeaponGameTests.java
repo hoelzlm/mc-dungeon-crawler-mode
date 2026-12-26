@@ -1,5 +1,6 @@
 package dev.crawlmode.gametest;
 
+import dev.crawlmode.creature.Allegiance;
 import dev.crawlmode.engine.boss.Bosses;
 import dev.crawlmode.engine.faction.Rank;
 import java.util.List;
@@ -84,6 +85,18 @@ final class LastingWeaponGameTests {
         Mob second = toughMonster(helper, 4, 4);
         ArmsBench.use(crawler);
         helper.assertTrue(ArmsBench.lost(second) > 2 * asAnExtra, "extra " + asAnExtra + ", heavy " + ArmsBench.lost(second));
+        helper.succeed();
+    }
+
+    @CrawlGameTest
+    static void theUnderstudyKeepsItsRoleWhenItKillsVermin(GameTestHelper helper) {
+        ServerPlayer crawler = understudyAfterKilling(helper, Rank.SHAMAN.tag());
+        Mob vermin = ArmsBench.monster(helper, 4, 4);
+        Allegiance.enlistVermin(vermin);
+        vermin.hurtServer(crawler.level(), crawler.damageSources().playerAttack(crawler), 500);
+        crawler.setHealth(10);
+        ArmsBench.use(crawler);
+        helper.assertValueEqual(crawler.getHealth(), 16.0F, "own health");
         helper.succeed();
     }
 

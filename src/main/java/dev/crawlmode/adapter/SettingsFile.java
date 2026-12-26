@@ -3,6 +3,7 @@ package dev.crawlmode.adapter;
 import dev.crawlmode.engine.EliminationConfig;
 import dev.crawlmode.engine.settings.CrawlSettings;
 import dev.crawlmode.engine.settings.Difficulty;
+import dev.crawlmode.engine.vermin.VerminAmount;
 import java.util.Optional;
 import java.util.stream.Stream;
 import net.neoforged.fml.ModContainer;
@@ -37,6 +38,13 @@ final class SettingsFile {
                             "The system property -D" + CrawlSettings.DIFFICULTY_PROPERTY + "=NAME wins over this line."))
                     .toArray(String[]::new))
             .defineEnum("difficulty", CrawlSettings.DEFAULT.difficulty());
+    private static final ModConfigSpec.EnumValue<VerminAmount> VERMIN = BUILDER
+            .comment(Stream.concat(Stream.concat(
+                            Stream.of("How many Vermin roam the Floors, the weak monsters between the Factions."),
+                            Stream.of(VerminAmount.values()).map(VerminAmount::describe)),
+                    Stream.of("The system property -D" + CrawlSettings.VERMIN_PROPERTY + "=NAME wins over this line."))
+                    .toArray(String[]::new))
+            .defineEnum("vermin", CrawlSettings.DEFAULT.vermin());
     private static final ModConfigSpec SPEC = BUILDER.build();
 
     private SettingsFile() {}
@@ -46,7 +54,7 @@ final class SettingsFile {
     }
 
     static CrawlSettings read() {
-        return new CrawlSettings(DAYS.get(), TIMER.get(), ELIMINATION.get(), DIFFICULTY.get())
+        return new CrawlSettings(DAYS.get(), TIMER.get(), ELIMINATION.get(), DIFFICULTY.get(), VERMIN.get())
                 .overriddenBy(key -> Optional.ofNullable(System.getProperty(key)));
     }
 }

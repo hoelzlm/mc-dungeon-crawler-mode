@@ -17,3 +17,7 @@ creature arcade_high_note width=0.9 height=2.4 eye=2.0 speed=0.26 keep=9 wades=t
 creature arcade_old_ballast width=2.4 height=4.4 eye=3.5 speed=0.22 steady=100 lair=true wades=true voice=minecraft:entity.iron_golem pitch=50
 creature arcade_carousel_crab width=2.9 height=3.4 eye=1.4 speed=0.24 steady=100 lair=true wades=true voice=minecraft:entity.turtle pitch=50
 creature arcade_prima_donna width=1.6 height=4.4 eye=3.7 speed=0.25 keep=6 steady=100 lair=true wades=true voice=minecraft:entity.elder_guardian pitch=80
+
+# The Vermin, see vermin.txt.
+creature arcade_prize_duck width=0.6 height=0.8 eye=0.6 speed=0.28 wades=true voice=minecraft:entity.chicken pitch=140
+creature arcade_token_snail width=0.7 height=0.8 eye=0.4 speed=0.19 steady=50 wades=true voice=minecraft:entity.slime pitch=130

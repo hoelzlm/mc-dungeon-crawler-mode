@@ -6,9 +6,11 @@ import dev.crawlmode.arms.Arms;
 import dev.crawlmode.arms.CrawlHooks;
 import dev.crawlmode.calling.CallingHooks;
 import dev.crawlmode.cold.ColdBlocks;
+import dev.crawlmode.creature.Allegiance;
 import dev.crawlmode.creature.BossStaging;
 import dev.crawlmode.creature.CreatureCombat;
 import dev.crawlmode.creature.CreatureTypes;
+import dev.crawlmode.creature.Grounds;
 import dev.crawlmode.engine.Achievements;
 import dev.crawlmode.engine.Clock;
 import dev.crawlmode.engine.CrawlConfig;
@@ -45,6 +47,7 @@ import dev.crawlmode.engine.progression.ProgressionRules;
 import dev.crawlmode.engine.save.SaveFormat;
 import dev.crawlmode.engine.settings.CrawlSettings;
 import dev.crawlmode.engine.trade.ShopRules;
+import dev.crawlmode.engine.vermin.VerminKinds;
 import dev.crawlmode.finale.Spectators;
 import dev.crawlmode.hothouse.SpringLeaves;
 import dev.crawlmode.mercy.NoHarm;
@@ -118,7 +121,17 @@ public final class CrawlAdapter {
         Trains.register(modBus);
         ColdBlocks.register(modBus);
         CreatureCombat.register(modBus, FactionMobs::factions, BossAdapter::loadBosses,
-                (level, x, z) -> TemplateFloorAdapter.layoutFor(level).filter(layout -> layout.isVillage(x, z)).isPresent(),
+                new Grounds() {
+                    @Override
+                    public boolean isVillage(Level level, double x, double z) {
+                        return TemplateFloorAdapter.layoutFor(level).filter(layout -> layout.isVillage(x, z)).isPresent();
+                    }
+
+                    @Override
+                    public boolean isLair(Level level, double x, double z) {
+                        return TemplateFloorAdapter.isLair(level, x, z);
+                    }
+                },
                 new BossStaging() {
                     @Override
                     public boolean isPlacedByACrawler(ServerLevel level, BlockPos at) {
@@ -319,6 +332,13 @@ public final class CrawlAdapter {
 
     private static void spawn(CommandSourceStack source, String factionId, String rankKey) {
         BlockPos at = BlockPos.containing(source.getPosition());
+        if (factionId.equals(Allegiance.VERMIN)) {
+            if (VerminKinds.shipped().kind(rankKey)
+                    .flatMap(kind -> FactionMobs.spawnVermin(source.getLevel(), kind, at.getX(), at.getY(), at.getZ())).isEmpty()) {
+                source.sendFailure(Component.literal("No room here, or no Vermin " + rankKey));
+            }
+            return;
+        }
         if (rankKey.equals(Bosses.RANK_KEY) && FactionMobs.factions().faction(factionId) != null) {
             if (FactionMobs.spawnBoss(source.getLevel(), BossAdapter.loadBosses().of(factionId), at.getX(), at.getY(), at.getZ()).isEmpty()) {
                 source.sendFailure(Component.literal("No room here for a Boss"));
@@ -437,6 +457,7 @@ public final class CrawlAdapter {
                 .withFeats(new FeatLog(arsenal))
                 .withEndings()
                 .withDifficulty(settings.difficulty())
+                .withVermin(settings.vermin(), VerminKinds.shipped())
                 .withHandbook(Handbook.shipped().write(settings, server.isSingleplayer(), progressionRules, SpellAdapter.rules()))
                 .withNpcs(NpcAdapter.loadService())
                 .withPets(NpcTypes.PET_RULES)));
@@ -493,6 +514,7 @@ public final class CrawlAdapter {
                 .audience(audienceRules, DataFile.read(AudienceAdapter.RULES_RESOURCE))
                 .callings(CallingAdapter.rules(), DataFile.read(CallingRules.RESOURCE))
                 .factions(factions, FloorFile.FACTIONS.ofEveryFloor())
+                .vermin(VerminKinds.shipped(), FloorFile.VERMIN.ofEveryFloor())
                 .creatures(CreatureTypes.creatures(), FloorFile.CREATURES.ofEveryFloor())
                 .bosses(bosses, FloorFile.BOSSES.ofEveryFloor())
                 .dwellers(FloorSpec.ALL.stream().map(TemplateLibrary::shipped).toList(), FloorFile.TEMPLATES.ofEveryFloor())
@@ -566,6 +588,7 @@ public final class CrawlAdapter {
             PetAdapter.tick(server, engine::pet);
             BossAdapter.tick(server, e -> apply(engine.handle(e)));
             FloorMapAdapter.tick(server, engine::areMates, e -> apply(engine.handle(e)));
+            VerminAdapter.tick(server, TemplateFloorAdapter::hauntsOn, e -> apply(engine.handle(e)));
             TemplateFloorAdapter.callTrains(server, NightTrain::depart);
             TemplateFloorAdapter.chill(server);
             save.tick();
@@ -623,6 +646,13 @@ public final class CrawlAdapter {
                     ServerPlayer player = server.getPlayerList().getPlayer(said.crawler());
                     if (player != null) {
                         PartyAdapter.chat(player, said);
+                    }
+                }
+                case Effect.ReleaseVermin release -> {
+                    ServerPlayer player = server.getPlayerList().getPlayer(release.crawler());
+                    if (player != null) {
+                        TemplateFloorAdapter.hauntsOn(player.level()).ifPresent(haunts ->
+                                VerminAdapter.release(player, release.pack(), haunts, e -> apply(engine.handle(e))));
                     }
                 }
                 case Effect.ShowTimer timer -> {

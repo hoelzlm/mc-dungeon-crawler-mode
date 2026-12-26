@@ -4,6 +4,8 @@
   "crawlmode.floor_7.notice.freeze": "BLAST FREEZE in %s: get to a heater!",
   "crawlmode.floor_7.notice.warm": "Blast Freeze in %s: you are warm here",
   "crawlmode.floor_7.notice.delivery": "Parcels for you! Do not be at home when they land!",
+  "entity.crawlmode.cold_loose_drumstick": "Loose Drumstick",
+  "entity.crawlmode.cold_frozen_pea": "Frozen Pea",
   "entity.crawlmode.cold_block_hand": "Block Hand",
   "entity.crawlmode.cold_carver": "Night Carver",
   "entity.crawlmode.cold_curer": "Salt Curer",

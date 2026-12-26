@@ -4,6 +4,7 @@ import dev.crawlmode.CrawlMode;
 import dev.crawlmode.audience.SponsorCrate;
 import dev.crawlmode.audience.SponsorCrates;
 import dev.crawlmode.combat.Monsters;
+import dev.crawlmode.creature.Allegiance;
 import dev.crawlmode.engine.Effect;
 import dev.crawlmode.engine.Event;
 import dev.crawlmode.engine.audience.AudienceRules;
@@ -33,6 +34,7 @@ import net.minecraft.world.InteractionHand;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.damagesource.DamageType;
 import net.minecraft.world.damagesource.DamageTypes;
+import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.projectile.ItemSupplier;
 import net.minecraft.world.item.ItemStack;
@@ -87,12 +89,19 @@ final class AudienceAdapter {
                 .playToClient(AudiencePayload.TYPE, AudiencePayload.CODEC));
         NeoForge.EVENT_BUS.addListener((LivingDeathEvent event) -> {
             if (Monsters.isMonster(event.getEntity())) {
-                KillCredit.of(event).ifPresent(killer -> reportKill(event.getSource(), killer, sink));
+                KillCredit.of(event).ifPresent(killer -> {
+                    if (Allegiance.isVermin(event.getEntity())) {
+                        sink.accept(new Event.VerminKilled(killer.getUUID(), styleOf(event.getSource(), killer), KillCredit.near(event.getEntity())));
+                    } else {
+                        reportKill(event.getSource(), killer, sink);
+                    }
+                });
             }
         });
         NeoForge.EVENT_BUS.addListener((LivingDamageEvent.Post event) -> {
-            if (event.getEntity() instanceof ServerPlayer crawler) {
-                boolean ownBlast = event.getSource().is(DamageTypeTags.IS_EXPLOSION) && event.getSource().getEntity() == crawler;
+            Entity attacker = event.getSource().getEntity();
+            if (event.getEntity() instanceof ServerPlayer crawler && (attacker == null || !Allegiance.isVermin(attacker))) {
+                boolean ownBlast = event.getSource().is(DamageTypeTags.IS_EXPLOSION) && attacker == crawler;
                 sink.accept(new Event.CrawlerHurt(crawler.getUUID(), healthShare(crawler), ownBlast));
             }
         });
@@ -104,11 +113,15 @@ final class AudienceAdapter {
         });
     }
 
-    private static void reportKill(DamageSource source, ServerPlayer killer, Consumer<Event> sink) {
-        KillStyle style = source.is(DamageTypeTags.IS_EXPLOSION) ? KillStyle.EXPLOSION
+    private static KillStyle styleOf(DamageSource source, ServerPlayer killer) {
+        return source.is(DamageTypeTags.IS_EXPLOSION) ? KillStyle.EXPLOSION
                 : source.is(SPELL) ? KillStyle.SPELL
                 : source.is(DamageTypes.PLAYER_ATTACK) && killer.getMainHandItem().isEmpty() ? KillStyle.BARE_HANDS
                 : KillStyle.WEAPON;
+    }
+
+    private static void reportKill(DamageSource source, ServerPlayer killer, Consumer<Event> sink) {
+        KillStyle style = styleOf(source, killer);
         sink.accept(new Event.KillSeen(killer.getUUID(), style, healthShare(killer)));
         if (style == KillStyle.SPELL) {
             return;

@@ -19,3 +19,7 @@ creature llama_alchemist width=0.8 height=2.3 eye=2.0 speed=0.26 keep=9 voice=mi
 creature goblin_warlord width=2.2 height=3.9 eye=3.2 speed=0.25 steady=100 lair=true voice=minecraft:entity.piglin_brute pitch=55
 creature clockwork_colossus width=2.6 height=4.6 eye=3.9 speed=0.2 steady=100 lair=true behaviour=machine voice=minecraft:entity.iron_golem pitch=55
 creature llama_overlord width=1.9 height=4.2 eye=3.8 speed=0.27 steady=100 lair=true voice=minecraft:entity.llama pitch=50
+
+# The Vermin, see vermin.txt.
+creature dust_bunny width=0.6 height=0.6 eye=0.35 speed=0.27 voice=minecraft:entity.rabbit pitch=130
+creature stray_cobble width=0.7 height=0.6 eye=0.35 speed=0.21 steady=40 voice=minecraft:entity.silverfish pitch=70

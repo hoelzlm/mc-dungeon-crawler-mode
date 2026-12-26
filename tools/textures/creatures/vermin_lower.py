@@ -1,0 +1,243 @@
+"""Vermin of Floors 4 to 9: what missed the train, came with the prizes, or was swept under the stage."""
+
+from drawing import Skin
+from .shape import Shape
+
+PALETTE = {"k": "#17141a", "w": "#f7f3ea", "r": "#d2362f", "p": "#e79aa6", "y": "#f3c63c", "g": "#5fae4c", "b": "#3f74c9", "h": "#ffffff",
+           "c": "#d9d3c4", "d": "#5b5866"}
+SIDES = (("right", -1), ("left", 1))
+
+
+def legs(shape, height, spots, size, skin):
+    for side, sign in SIDES:
+        for place, x, z in spots:
+            leg = shape.part(f"{side}_{place}leg", at=(sign * x, height, z))
+            leg.box((-size / 2, -height, -size / 2), (size, height, size), skin)
+
+
+def bird_feet(shape, height, x, skin):
+    for side, sign in SIDES:
+        leg = shape.part(side + "_leg", at=(sign * x, height, 0))
+        leg.box((-0.5, -height, -0.5), (1, height, 1), skin)
+        leg.box((-1, -height, -2), (2, 1, 2), skin)
+
+
+PIGEON = Skin("#8a90a0", "wool")
+PIGEON_DARK = Skin("#5a5f70", "wool")
+SHEEN = Skin("#4d8a74", "wool")
+CORAL = Skin("#d9776a", "plain")
+night_platform_pigeon = Shape("night_platform_pigeon", PALETTE)
+body = night_platform_pigeon.part("body", at=(0, 3, 0))
+body.box((-3, 0, -3), (6, 5, 8), PIGEON)
+body.box((-2, 2, 5), (4, 1, 4), PIGEON_DARK)
+neck = body.part("neck", at=(0, 4, -2))
+neck.box((-2, 0, -2), (4, 3, 4), SHEEN)
+head = neck.part("head", at=(0, 3, 0))
+head.box((-2, 0, -3), (4, 4, 4), PIGEON, art={"left": ["", ".yk."], "right": ["", ".ky."]})
+head.box((-0.5, 1, -5), (1, 1, 2), CORAL)
+head.box((-2.5, 3, -3.5), (5, 1, 5), Skin("#2c3a66", "cloth"))
+head.box((-1.5, 4, -2.5), (3, 1, 3), Skin("#2c3a66", "cloth"), art={"front": [".y."]})
+for side, sign in SIDES:
+    wing = body.part(side + "_wing", at=(sign * 3, 4, 0))
+    wing.box((0 if sign > 0 else -7, 0, -2), (7, 1, 6), PIGEON_DARK, art={"top": ["", "", "ccccccc"]})
+bird_feet(night_platform_pigeon, 3, 1.5, CORAL)
+
+GLOVE = Skin("#a8323c", "wool")
+CUFF = Skin("#e6dcc6", "wool")
+night_lost_glove = Shape("night_lost_glove", PALETTE)
+body = night_lost_glove.part("body", at=(0, 4, 0))
+body.box((-4, 0, -4), (8, 4, 8), GLOVE, art={"top": ["", ".w.w.w..", "..w.w.w.", ".w.w.w.."], "front": [".kw..kw.", ".kk..kk.", ""]})
+body.box((-4.5, -0.5, 4), (9, 5, 4), CUFF, art={"back": ["", "", "...kkk...", "...kkk..."]})
+for side, sign in SIDES:
+    for place, x, yaw in (("front", 1.2, 0), ("mid", 3.4, 12)):
+        finger = night_lost_glove.part(f"{side}_{place}_leg", at=(sign * x, 6, -4), turn=(0, sign * -yaw, 0))
+        finger.box((-1, -1, -3), (2, 2, 3), GLOVE)
+        finger.box((-1, -6, -4), (2, 6, 2), GLOVE)
+    thumb = night_lost_glove.part(side + "_hind_leg", at=(sign * 4, 5, 2))
+    thumb.box((-1, -5, -1), (2, 5, 2), GLOVE)
+
+DUCK = Skin("#f2c830", "plain")
+BILL = Skin("#e8762c", "plain")
+arcade_prize_duck = Shape("arcade_prize_duck", PALETTE)
+body = arcade_prize_duck.part("body", at=(0, 1, 0))
+body.box((-4, 0, -4), (8, 5, 9), DUCK, art={"left": ["", "", "..kkk....", "..k.k....", "..kkk...."], "right": ["", "", "....kkk..", "....k.k..", "....kkk.."]})
+body.box((-2, 4, 5), (4, 2, 2), DUCK)
+head = body.part("head", at=(0, 5, -2))
+head.box((-3, 0, -3), (6, 6, 6), DUCK, art={"front": ["", "kk..kk", "kw..wk", "", ""]})
+head.box((-2, 1, -5), (4, 2, 2), BILL, art={"front": ["....", "wkwk"]})
+bow = head.part("bow", at=(0, 6, 0))
+bow.box((-1, 0, -1), (2, 3, 2), Skin("#d6d3dc", "metal"))
+bow.box((-2, 3, -0.5), (4, 2, 1), Skin("#d6d3dc", "metal"))
+for side, sign in SIDES:
+    arm = body.part(side + "_fin", at=(sign * 4, 3, 0), turn=(0, sign * 14, 0))
+    arm.box((0 if sign > 0 else -1, -1, -1), (1, 3, 5), DUCK)
+bird_feet(arcade_prize_duck, 1, 2, BILL)
+
+TOKEN = Skin("#d8a83a", "metal")
+TOKEN_RIM = Skin("#a8741f", "metal")
+SLIME = Skin("#6fb7b0", "hide")
+arcade_token_snail = Shape("arcade_token_snail", PALETTE)
+foot = arcade_token_snail.part("segment_1", at=(0, 0, 0))
+foot.box((-2.5, 0, -6), (5, 2, 7), SLIME)
+rear = arcade_token_snail.part("segment_2", at=(0, 0, 1))
+rear.box((-2, 0, 0), (4, 1, 6), SLIME)
+shell = arcade_token_snail.part("body", at=(0, 2, 1))
+shell.box((-1.5, 0, -4), (3, 8, 8), TOKEN, art={"left": ["", "...rr...", "..rrrr..", ".rrrrrr.", ".rrrrrr.", "..rrrr..", "...rr..."],
+                                               "right": ["", "...rr...", "..rrrr..", ".rrrrrr.", ".rrrrrr.", "..rrrr..", "...rr..."]})
+shell.box((-2, 1, -5), (4, 6, 1), TOKEN_RIM)
+shell.box((-2, 1, 4), (4, 6, 1), TOKEN_RIM)
+shell.box((-2, 8, -3), (4, 1, 6), TOKEN_RIM)
+head = arcade_token_snail.part("head", at=(0, 2, -5))
+head.box((-2, 0, -2), (4, 3, 3), SLIME, art={"front": ["", "kwwk", ""]})
+for side, sign in SIDES:
+    stalk = head.part(side + "_stalk", at=(sign * 1.2, 3, -1), turn=(8, 0, sign * -14))
+    stalk.box((-0.5, 0, -0.5), (1, 3, 1), SLIME)
+    stalk.box((-1, 3, -1), (2, 2, 2), Skin("#f3efe6", "plain"), art={"front": ["kk", "kk"]})
+
+STEM = Skin("#4f7d34", "plain")
+PETAL = Skin("#f0c22f", "wool")
+CLOD = Skin("#6b4a2f", "wool")
+hothouse_walking_weed = Shape("hothouse_walking_weed", PALETTE)
+clod = hothouse_walking_weed.part("body", at=(0, 3, 0))
+clod.box((-3, 0, -3), (6, 4, 6), CLOD)
+clod.box((-0.5, 4, -0.5), (1, 6, 1), STEM)
+for number, yaw in enumerate((30, 150, 270)):
+    leaf = clod.part(f"leaf_{number}", at=(0, 4, 0), turn=(0, yaw, 0))
+    leaf.box((-1.5, 0, 1), (3, 1, 6), STEM, art={"top": ["g.g", "", "g.g"]})
+head = clod.part("head", at=(0, 10, 0))
+head.box((-3, 0, -2), (6, 6, 4), PETAL, art={"front": ["......", "kk..kk", "wk..kw", "", ".kkkk.", "..ww.."]})
+head.box((-4, 1, -1), (8, 4, 2), PETAL)
+head.box((-2, -1, -1), (4, 8, 2), PETAL)
+for side, sign in SIDES:
+    leg = hothouse_walking_weed.part(side + "_leg", at=(sign * 1.6, 3, 0))
+    leg.box((-0.5, -3, -0.5), (1, 3, 1), STEM)
+    leg.box((-1, -3, -2), (2, 1, 2), CLOD)
+
+POT = Skin("#b8633c", "plain")
+POT_RIM = Skin("#cf7a4e", "plain")
+SLUG = Skin("#a7b84c", "hide")
+hothouse_potted_slug = Shape("hothouse_potted_slug", PALETTE)
+front = hothouse_potted_slug.part("segment_1", at=(0, 0, 0))
+front.box((-3, 0, -6), (6, 3, 6), SLUG)
+back = hothouse_potted_slug.part("segment_2", at=(0, 0, 0))
+back.box((-2.5, 0, 0), (5, 2, 7), SLUG)
+pot = hothouse_potted_slug.part("body", at=(0, 3, 0))
+pot.box((-3.5, 0, -2), (7, 5, 7), POT, art={"left": ["", "...k...", "..k....", "...k..."]})
+pot.box((-4.5, 4, -3), (9, 3, 9), POT_RIM)
+pot.box((-1, 7, 1), (1, 3, 1), STEM)
+pot.box((0, 9, 0), (3, 1, 2), STEM)
+head = hothouse_potted_slug.part("head", at=(0, 2, -5))
+head.box((-2.5, 0, -3), (5, 4, 4), SLUG, art={"front": [".....", ".....", "kkkkk", ".w.w."]})
+for side, sign in SIDES:
+    stalk = head.part(side + "_stalk", at=(sign * 1.4, 4, -2), turn=(10, 0, sign * -12))
+    stalk.box((-0.5, 0, -0.5), (1, 3, 1), SLUG)
+    stalk.box((-1, 3, -1), (2, 2, 2), Skin("#f3efe6", "plain"), art={"front": ["kk", "kk"]})
+
+ROAST = Skin("#b06a35", "hide")
+ROAST_DARK = Skin("#8a4b24", "hide")
+BONE = Skin("#eee6d2", "plain")
+FROST = Skin("#d6ecf5", "wool")
+cold_loose_drumstick = Shape("cold_loose_drumstick", PALETTE)
+body = cold_loose_drumstick.part("body", at=(0, 3, 0))
+body.box((-4, 0, -4), (8, 6, 8), ROAST, art={"front": ["", ".kk..kk.", ".wk..kw.", "", "..kkkk.."]})
+body.box((-3, 6, -3), (6, 3, 6), ROAST_DARK)
+body.box((-2, 9, -2), (4, 1, 4), FROST)
+body.box((-1, 10, -1), (2, 4, 2), BONE)
+body.box((-2, 14, -1), (4, 2, 2), BONE)
+body.box((-4.5, 4, -3), (9, 1, 7), FROST)
+for side, sign in SIDES:
+    leg = cold_loose_drumstick.part(side + "_leg", at=(sign * 2, 3, 0))
+    leg.box((-1, -3, -1), (2, 3, 2), ROAST_DARK)
+    leg.box((-1, -3, -2), (2, 1, 1), BONE)
+
+PEA = Skin("#6fb04a", "plain")
+PEA_ICE = Skin("#b9e0ea", "marble")
+cold_frozen_pea = Shape("cold_frozen_pea", PALETTE)
+body = cold_frozen_pea.part("body", at=(0, 2, 0))
+body.box((-4, 0, -4), (8, 8, 8), PEA, art={"front": ["", "", "kk....kk", ".kk..kk.", ".kw..wk.", "", "..kkkk..", ".k....k."]})
+body.box((-3, 1, -5), (6, 1, 1), PEA)
+body.box((-5, 1, -3), (1, 6, 6), PEA)
+body.box((4, 1, -3), (1, 6, 6), PEA)
+body.box((-3, 1, 4), (6, 6, 1), PEA)
+body.box((-3.5, 7.5, -3.5), (7, 2, 7), PEA_ICE)
+for number, (x, z, high) in enumerate(((-2, 1, 3), (1, -1, 4), (0, 2, 2))):
+    icicle = body.part(f"icicle_{number}", at=(x, 9, z), turn=(z * 6, 0, x * -8))
+    icicle.box((-0.5, 0, -0.5), (1, high, 1), PEA_ICE)
+legs(cold_frozen_pea, 2, (("front_", 2.4, -2), ("hind_", 2.4, 2)), 2, PEA)
+
+ROACH = Skin("#6a3b22", "hide")
+ROACH_LIGHT = Skin("#8f5730", "hide")
+TAPE = Skin("#c9c9c2", "plain")
+backlot_gaffer_roach = Shape("backlot_gaffer_roach", PALETTE)
+body = backlot_gaffer_roach.part("body", at=(0, 2, 0))
+body.box((-4, 0, -4), (8, 3, 11), ROACH)
+body.box((-3.5, 3, -2), (7, 1, 9), ROACH_LIGHT, art={"top": ["...k...", "...k...", "...k...", "...k...", "...k...", "...k...", "...k..."]})
+body.box((-4.5, 0.5, 1), (9, 4, 2), TAPE)
+roll = body.part("roll", at=(0, 4, 4), turn=(0, 20, 0))
+roll.box((-2.5, 0, -2.5), (5, 2, 5), TAPE, art={"top": ["", ".kkk.", ".kkk.", ".kkk."]})
+head = body.part("head", at=(0, 1, -4))
+head.box((-2.5, -1, -3), (5, 3, 3), ROACH_LIGHT, art={"front": ["", "yk.ky", ".kkk."]})
+for side, sign in SIDES:
+    feeler = head.part(side + "_feeler", at=(sign * 1.5, 2, -3), turn=(-34, sign * -20, 0))
+    feeler.box((-0.5, 0, -0.5), (1, 6, 1), ROACH)
+    for place, z, yaw in (("front", -2, -26), ("mid", 1, 0), ("hind", 4, 26)):
+        leg = backlot_gaffer_roach.part(f"{side}_{place}_leg", at=(sign * 4, 2, z), turn=(0, sign * -yaw, 0))
+        leg.box((0 if sign > 0 else -3, 0, -0.5), (3, 1, 1), ROACH)
+        leg.box((2 if sign > 0 else -3, -2, -0.5), (1, 2, 1), ROACH)
+
+RUBBER = Skin("#efc64a", "plain")
+COMB = Skin("#d3372f", "plain")
+backlot_rubber_chicken = Shape("backlot_rubber_chicken", PALETTE)
+body = backlot_rubber_chicken.part("body", at=(0, 5, 0))
+body.box((-2.5, 0, -2), (5, 7, 4), RUBBER)
+body.box((-3, 1, -2.5), (6, 3, 5), RUBBER)
+neck = body.part("neck", at=(0, 7, 0), turn=(10, 0, 0))
+neck.box((-1, 0, -1), (2, 4, 2), RUBBER)
+head = neck.part("head", at=(0, 4, 0), turn=(-10, 0, 0))
+head.box((-2, 0, -2), (4, 4, 4), RUBBER, art={"front": ["....", "kwwk", "....", "...."], "left": ["", ".kw."], "right": ["", ".wk."]})
+head.box((-1, 0.5, -5), (2, 2, 3), Skin("#e8762c", "plain"))
+head.box((-0.5, 4, -2), (1, 2, 4), COMB)
+head.box((-0.5, -1.5, -3), (1, 2, 1), COMB)
+for side, sign in SIDES:
+    arm = body.part(side + "_arm", at=(sign * 2.5, 6, 0), turn=(0, 0, sign * 12))
+    arm.box((0 if sign > 0 else -1, -5, -1), (1, 5, 2), RUBBER)
+    leg = backlot_rubber_chicken.part(side + "_leg", at=(sign * 1.4, 5, 0))
+    leg.box((-0.5, -5, -0.5), (1, 5, 1), RUBBER)
+    leg.box((-1, -5, -2.5), (2, 1, 3), COMB)
+
+MOTH = Skin("#b9a58c", "wool")
+MOTH_WING = Skin("#7d2f45", "cloth")
+finale_stage_moth = Shape("finale_stage_moth", PALETTE, glow="y")
+body = finale_stage_moth.part("body", at=(0, 5, 0))
+body.box((-2, 0, -2), (4, 4, 5), MOTH)
+body.box((-1.5, 0.5, 3), (3, 3, 5), MOTH)
+head = body.part("head", at=(0, 2, -2))
+head.box((-2, -1, -3), (4, 4, 3), MOTH, art={"front": ["", "yyyy", "yyyy", ""]})
+for side, sign in SIDES:
+    feeler = head.part(side + "_feeler", at=(sign * 1, 3, -2), turn=(-20, 0, sign * -26))
+    feeler.box((-0.5, 0, -0.5), (1, 4, 1), MOTH)
+    wing = body.part(side + "_wing", at=(sign * 2, 3.5, 0), turn=(0, sign * -10, 0))
+    wing.box((0 if sign > 0 else -9, 0, -3), (9, 1, 6), MOTH_WING, art={"top": ["ccccccccc", "", "...yy....", "...yy....", "", "ccccccccc"]})
+    rear = body.part(side + "_rear_wing", at=(sign * 2, 3, 3), turn=(0, sign * -34, 0))
+    rear.box((0 if sign > 0 else -6, 0, -1), (6, 1, 5), MOTH_WING, art={"top": ["", "..yy..", "..yy..", "", "cccccc"]})
+    for place, z in (("front", -1), ("hind", 2)):
+        leg = body.part(f"{side}_{place}_leg", at=(sign * 1.2, 0, z))
+        leg.box((-0.5, -2, -0.5), (1, 2, 1), MOTH)
+
+TOMATO = Skin("#cf3527", "plain")
+SPLAT = Skin("#9c2119", "plain")
+CALYX = Skin("#4b7a33", "plain")
+finale_thrown_tomato = Shape("finale_thrown_tomato", PALETTE)
+body = finale_thrown_tomato.part("body", at=(0, 3, 0))
+body.box((-5, 0, -4), (10, 7, 8), TOMATO, art={"front": ["", ".kk....kk.", "..kk..kk..", "..wk..kw..", "", "...kkkk...", "..k....k.."]})
+body.box((-4, 0.5, -5), (8, 1, 1), SPLAT)
+body.box((-4, 1, 4), (8, 5, 1), SPLAT)
+body.box((-6, 0.5, -2), (1, 3, 5), SPLAT)
+body.box((-1, 7, -1), (2, 2, 2), CALYX)
+for number, yaw in enumerate((0, 72, 144, 216, 288)):
+    leaf = body.part(f"leaf_{number}", at=(0, 7, 0), turn=(8, yaw, 0))
+    leaf.box((-1, 0, 0), (2, 1, 5), CALYX)
+for side, sign in SIDES:
+    leg = finale_thrown_tomato.part(side + "_leg", at=(sign * 2.4, 3, 0))
+    leg.box((-1, -3, -1), (2, 3, 2), CALYX)
+    leg.box((-1, -3, -2), (2, 1, 1), CALYX)

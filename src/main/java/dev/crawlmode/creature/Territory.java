@@ -40,7 +40,7 @@ public final class Territory {
     }
 
     static boolean mayChase(Mob mob, Grounds grounds, Vec3 at) {
-        return lairOf(mob).map(lair -> lair.contains(at.x, at.z)).orElse(true) && !grounds.isVillage(mob.level(), at.x, at.z);
+        return lairOf(mob).map(lair -> lair.contains(at.x, at.z)).orElse(true) && !isClosedTo(mob, grounds, at.x, at.z);
     }
 
     public static boolean mayBePutAt(Mob mob, Vec3 at) {
@@ -70,7 +70,11 @@ public final class Territory {
         if (lair.isPresent()) {
             return lair.get().holds(at.x, at.z, half);
         }
-        return !grounds.isVillage(mob.level(), at.x - half, at.z - half) && !grounds.isVillage(mob.level(), at.x + half, at.z - half)
-                && !grounds.isVillage(mob.level(), at.x - half, at.z + half) && !grounds.isVillage(mob.level(), at.x + half, at.z + half);
+        return !isClosedTo(mob, grounds, at.x - half, at.z - half) && !isClosedTo(mob, grounds, at.x + half, at.z - half)
+                && !isClosedTo(mob, grounds, at.x - half, at.z + half) && !isClosedTo(mob, grounds, at.x + half, at.z + half);
+    }
+
+    private static boolean isClosedTo(Mob mob, Grounds grounds, double x, double z) {
+        return grounds.isVillage(mob.level(), x, z) || Allegiance.isVermin(mob) && grounds.isLair(mob.level(), x, z);
     }
 }

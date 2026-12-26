@@ -16,6 +16,7 @@ import dev.crawlmode.engine.calling.Passive;
 import dev.crawlmode.engine.calling.Punch;
 import dev.crawlmode.engine.content.DataFile;
 import dev.crawlmode.engine.faction.Rank;
+import dev.crawlmode.engine.floorgen.FloorLayout;
 import dev.crawlmode.engine.floorgen.FloorSpec;
 import dev.crawlmode.engine.magic.KnownSpell;
 import dev.crawlmode.engine.magic.Refusal;
@@ -23,6 +24,9 @@ import dev.crawlmode.engine.magic.SpellRules;
 import dev.crawlmode.engine.progression.CharacterSheet;
 import dev.crawlmode.engine.progression.ProgressionRules;
 import dev.crawlmode.engine.progression.Stat;
+import dev.crawlmode.engine.vermin.Lookout;
+import dev.crawlmode.engine.vermin.VerminAmount;
+import dev.crawlmode.engine.vermin.VerminKinds;
 import java.io.StringReader;
 import java.util.List;
 import java.util.Locale;
@@ -134,6 +138,27 @@ class CallingsInTheCrawlTest {
         assertEquals(Refusal.TRUCE, last(engine.handle(new Event.SpellCastAsked(ANA)), Effect.SpellRefused.class).orElseThrow().reason());
         engine.handle(new Event.CallingChosen(ANA, "fists"));
         assertTrue(last(engine.handle(new Event.SpellCastAsked(ANA)), Effect.CastSpell.class).isPresent());
+    }
+
+    @Test
+    void noVerminGatherWhileACallingIsChosen() {
+        CrawlEngine engine = crawl().withVermin(VerminAmount.MANY, VerminKinds.shipped());
+        walkToFloorThree(engine);
+        assertTrue(secondOfTheFirstVermin(engine, 40).isEmpty());
+        engine.handle(new Event.CallingChosen(ANA, "fists"));
+        int second = secondOfTheFirstVermin(engine, 40).orElseThrow();
+        assertTrue(second >= 3, "after " + second);
+    }
+
+    private OptionalInt secondOfTheFirstVermin(CrawlEngine engine, int seconds) {
+        for (int second = 0; second < seconds; second++) {
+            Lookout seen = new Lookout((int) (clock.nowTicks() / SECOND) * 4, FloorLayout.FLOOR_Y + 1, 0, false, false, 0, 0);
+            if (last(engine.handle(new Event.VerminLookedFor(ANA, seen)), Effect.ReleaseVermin.class).isPresent()) {
+                return OptionalInt.of(second);
+            }
+            clock.advance(SECOND);
+        }
+        return OptionalInt.empty();
     }
 
     private static Optional<CallingView> view(List<Effect> effects, UUID crawler) {

@@ -34,17 +34,18 @@ class ArchitectureTest {
     private static final Set<String> SHARED_HELPERS = Set.of("DynamicLevels", "Floors", "HostChat", "Inventories", "ItemStacks",
             "KillCredit");
 
-    private static final Map<String, Set<String>> ALLOWED_ADAPTER_DEPENDENCIES = Map.of(
-            "AidAdapter", Set.of("TemplateFloorAdapter"),
-            "CreativeTab", Set.of("LootBoxAdapter"),
-            "FactionMobs", Set.of("AchievementAdapter"),
-            "LootBoxAdapter", Set.of("AidAdapter"),
-            "TemplateFloorAdapter", Set.of("BossAdapter", "FactionMobs", "NpcAdapter", "SafeRoomAdapter"),
-            "SafeRoomAdapter", Set.of("NpcAdapter"),
-            "NpcAdapter", Set.of("LootBoxAdapter"),
-            "BossAdapter", Set.of("FactionMobs"),
-            "StairwellAdapter", Set.of("TimerHud"),
-            "PartyAdapter", Set.of("PartyCommands", "PartyLink"));
+    private static final Map<String, Set<String>> ALLOWED_ADAPTER_DEPENDENCIES = Map.ofEntries(
+            Map.entry("AidAdapter", Set.of("TemplateFloorAdapter")),
+            Map.entry("CreativeTab", Set.of("LootBoxAdapter")),
+            Map.entry("FactionMobs", Set.of("AchievementAdapter")),
+            Map.entry("LootBoxAdapter", Set.of("AidAdapter")),
+            Map.entry("TemplateFloorAdapter", Set.of("BossAdapter", "FactionMobs", "NpcAdapter", "SafeRoomAdapter")),
+            Map.entry("SafeRoomAdapter", Set.of("NpcAdapter")),
+            Map.entry("NpcAdapter", Set.of("LootBoxAdapter")),
+            Map.entry("BossAdapter", Set.of("FactionMobs")),
+            Map.entry("StairwellAdapter", Set.of("TimerHud")),
+            Map.entry("VerminAdapter", Set.of("FactionMobs")),
+            Map.entry("PartyAdapter", Set.of("PartyCommands", "PartyLink")));
 
     private static final Map<String, Set<String>> ALLOWED_SIBLING_CALLS = Map.ofEntries(
             Map.entry("AidAdapter->TemplateFloorAdapter", Set.of("layoutFor")),
@@ -59,6 +60,7 @@ class ArchitectureTest {
             Map.entry("TemplateFloorAdapter->NpcAdapter", Set.of("spawn")),
             Map.entry("SafeRoomAdapter->NpcAdapter", Set.of("spawn")),
             Map.entry("NpcAdapter->LootBoxAdapter", Set.of("stack")),
+            Map.entry("VerminAdapter->FactionMobs", Set.of("spawnVermin")),
             Map.entry("PartyAdapter->PartyCommands", Set.of("register")),
             Map.entry("PartyAdapter->PartyLink", Set.of("register")));
 

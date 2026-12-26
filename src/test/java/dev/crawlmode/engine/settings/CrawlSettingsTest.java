@@ -6,13 +6,14 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import dev.crawlmode.engine.CrawlConfig;
 import dev.crawlmode.engine.EliminationConfig;
+import dev.crawlmode.engine.vermin.VerminAmount;
 import java.util.Map;
 import java.util.Optional;
 import org.junit.jupiter.api.Test;
 
 class CrawlSettingsTest {
     private static final CrawlSettings FILE =
-            new CrawlSettings(5, 45, EliminationConfig.Mode.RESPAWN, Difficulty.HARD);
+            new CrawlSettings(5, 45, EliminationConfig.Mode.RESPAWN, Difficulty.HARD, VerminAmount.NORMAL);
 
     private static CrawlSettings started(Map<String, String> properties) {
         return FILE.overriddenBy(key -> Optional.ofNullable(properties.get(key)));
@@ -31,13 +32,13 @@ class CrawlSettingsTest {
 
     @Test
     void eachSystemPropertyWinsOverTheFile() {
-        assertEquals(new CrawlSettings(0.5, 45, EliminationConfig.Mode.RESPAWN, Difficulty.HARD),
+        assertEquals(new CrawlSettings(0.5, 45, EliminationConfig.Mode.RESPAWN, Difficulty.HARD, VerminAmount.NORMAL),
                 started(Map.of("crawlmode.apocalypseDelayDays", "0.5")));
-        assertEquals(new CrawlSettings(5, 20, EliminationConfig.Mode.RESPAWN, Difficulty.HARD),
+        assertEquals(new CrawlSettings(5, 20, EliminationConfig.Mode.RESPAWN, Difficulty.HARD, VerminAmount.NORMAL),
                 started(Map.of("crawlmode.floorTimerMinutes", "20")));
-        assertEquals(new CrawlSettings(5, 45, EliminationConfig.Mode.PERMANENT, Difficulty.HARD),
+        assertEquals(new CrawlSettings(5, 45, EliminationConfig.Mode.PERMANENT, Difficulty.HARD, VerminAmount.NORMAL),
                 started(Map.of("crawlmode.elimination", "permanent")));
-        assertEquals(new CrawlSettings(5, 45, EliminationConfig.Mode.RESPAWN, Difficulty.EASY),
+        assertEquals(new CrawlSettings(5, 45, EliminationConfig.Mode.RESPAWN, Difficulty.EASY, VerminAmount.NORMAL),
                 started(Map.of("crawlmode.difficulty", "Easy")));
     }
 

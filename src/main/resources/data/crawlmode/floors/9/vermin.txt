@@ -1,0 +1,3 @@
+# The Vermin of this Floor, see ADR 0004 and ADR 0037. Their shapes stand in creatures.txt.
+vermin finale_stage_moth entity=crawlmode:finale_stage_moth name="Stage Moth" health=28 damage=5 weight=50
+vermin finale_thrown_tomato entity=crawlmode:finale_thrown_tomato name="Thrown Tomato" health=34 damage=5 weight=50

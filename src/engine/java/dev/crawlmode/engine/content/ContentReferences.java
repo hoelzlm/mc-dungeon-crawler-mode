@@ -18,6 +18,8 @@ import dev.crawlmode.engine.faction.MobDef;
 import dev.crawlmode.engine.faction.Offshoot;
 import dev.crawlmode.engine.floorgen.FloorTemplate;
 import dev.crawlmode.engine.floorgen.TemplateLibrary;
+import dev.crawlmode.engine.vermin.VerminKind;
+import dev.crawlmode.engine.vermin.VerminKinds;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.OptionalInt;
@@ -65,6 +67,10 @@ public final class ContentReferences {
                 .add(Kind.EFFECT, factions.abilities().stream().flatMap(a -> a.effects().stream()).map(AppliedEffect::effect), files)
                 .add(Kind.PARTICLE, factions.abilities().stream().map(Ability::particle), files)
                 .add(Kind.SOUND, factions.abilities().stream().map(Ability::sound), files);
+    }
+
+    public ContentReferences vermin(VerminKinds vermin, List<DataFile> files) {
+        return add(Kind.ENTITY, vermin.all().stream().map(VerminKind::entity), files);
     }
 
     public ContentReferences creatures(Creatures creatures, List<DataFile> files) {

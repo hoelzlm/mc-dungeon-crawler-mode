@@ -3,6 +3,7 @@ package dev.crawlmode.arms;
 import dev.crawlmode.combat.Monsters;
 import dev.crawlmode.combat.Show;
 import dev.crawlmode.combat.Targets;
+import dev.crawlmode.creature.Allegiance;
 import dev.crawlmode.engine.Clock;
 import dev.crawlmode.engine.arms.LastingAbility;
 import dev.crawlmode.engine.arms.Role;
@@ -44,7 +45,7 @@ final class LastingAbilities {
         });
         NeoForge.EVENT_BUS.addListener((LivingDeathEvent event) -> {
             if (event.getSource().getEntity() instanceof ServerPlayer crawler && event.getSource().getDirectEntity() == crawler
-                    && Monsters.isMonster(event.getEntity())
+                    && Monsters.isMonster(event.getEntity()) && !Allegiance.isVermin(event.getEntity())
                     && SignatureWeaponItem.abilityOf(crawler.getMainHandItem()) instanceof LastingAbility.Perform) {
                 learn(crawler, crawler.getMainHandItem(), Role.after(Monsters.rank(event.getEntity())));
             }
