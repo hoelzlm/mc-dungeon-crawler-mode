@@ -17,6 +17,7 @@ import java.util.OptionalInt;
 import java.util.Random;
 import java.util.Set;
 import java.util.function.Consumer;
+import java.util.function.Function;
 import java.util.stream.Collectors;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -33,6 +34,7 @@ import net.minecraft.world.phys.shapes.VoxelShape;
 
 final class VerminAdapter {
     private static final double A_THRESHOLD = 0.5;
+    private static final double A_BLOCK = 1;
     private static final int DEEPEST_STEP = 2;
     private static final int PLACES_TRIED = 16;
     private static final double SIGHT = 64;
@@ -42,16 +44,17 @@ final class VerminAdapter {
 
     private VerminAdapter() {}
 
-    static void tick(MinecraftServer server, Consumer<Event> events) {
-        if (server.getTickCount() % Encounters.LOOKS_EVERY_TICKS != 0) {
-            return;
-        }
+    static void tick(MinecraftServer server, Function<ServerLevel, Optional<Haunts>> floors, Consumer<Event> events) {
+        int turn = server.getTickCount() % Encounters.LOOKS_EVERY_TICKS;
         for (ServerLevel level : server.getAllLevels()) {
-            if (Floors.numberOf(level).isPresent() && !level.players().isEmpty()) {
+            floors.apply(level).ifPresent(haunts -> {
                 List<ServerPlayer> crawlers = level.players().stream().filter(player -> !player.isSpectator() && player.isAlive()).toList();
-                List<? extends CrawlCreature> vermin = remaining(level, crawlers);
-                crawlers.forEach(crawler -> events.accept(new Event.VerminLookedFor(crawler.getUUID(), lookout(crawler, vermin))));
-            }
+                if (turn == 0) {
+                    verminOn(level).stream().filter(mob -> isForgotten(mob, crawlers, haunts)).forEach(Entity::discard);
+                }
+                crawlers.stream().filter(crawler -> Math.floorMod(crawler.getUUID().hashCode(), Encounters.LOOKS_EVERY_TICKS) == turn)
+                        .forEach(crawler -> events.accept(new Event.VerminLookedFor(crawler.getUUID(), lookout(crawler, haunts))));
+            });
         }
     }
 
@@ -59,35 +62,32 @@ final class VerminAdapter {
         return level.getEntities(EntityTypeTest.forClass(CrawlCreature.class), mob -> mob.isAlive() && Allegiance.isVermin(mob));
     }
 
-    private static List<? extends CrawlCreature> remaining(ServerLevel level, List<ServerPlayer> crawlers) {
-        List<CrawlCreature> remaining = new ArrayList<>();
-        for (CrawlCreature mob : verminOn(level)) {
-            if (crawlers.stream().noneMatch(crawler -> crawler.distanceTo(mob) <= Encounters.FORGOTTEN_BEYOND)) {
-                mob.discard();
-            } else {
-                remaining.add(mob);
-            }
-        }
-        return remaining;
+    private static boolean isForgotten(CrawlCreature mob, List<ServerPlayer> crawlers, Haunts haunts) {
+        double farthest = mob.getTarget() == null && haunts.isBeforeADoor(mob.getBlockX(), mob.getBlockZ())
+                ? Haunts.CLOSEST : Encounters.FORGOTTEN_BEYOND;
+        return crawlers.stream().noneMatch(crawler -> crawler.distanceTo(mob) <= farthest);
     }
 
-    private static Lookout lookout(ServerPlayer crawler, List<? extends CrawlCreature> vermin) {
+    private static Lookout lookout(ServerPlayer crawler, Haunts haunts) {
+        List<? extends CrawlCreature> vermin = verminOn(crawler.level());
         boolean fighting = !crawler.level().getEntitiesOfClass(Mob.class, crawler.getBoundingBox().inflate(Encounters.NEAR / 2),
                 mob -> mob.isAlive() && mob.getTarget() == crawler).isEmpty();
         return new Lookout(crawler.getBlockX(), crawler.getBlockY(), crawler.getBlockZ(), fighting,
+                haunts.shelter(crawler.getBlockX(), crawler.getBlockZ()),
                 (int) vermin.stream().filter(mob -> mob.distanceTo(crawler) <= Encounters.NEAR).count(), vermin.size());
     }
 
     static void release(ServerPlayer crawler, Pack pack, Haunts haunts, Consumer<Event> events) {
-        List<Mob> released = hidingPlace(crawler, haunts).map(place -> settle(crawler, pack, haunts, place)).orElse(List.of());
+        Set<CellPos> held = held(crawler);
+        List<Mob> released = hidingPlace(crawler, haunts, held).map(place -> settle(crawler, pack, haunts, held, place)).orElse(List.of());
         events.accept(new Event.VerminReleased(crawler.getUUID(), released.size()));
     }
 
-    private static List<Mob> settle(ServerPlayer crawler, Pack pack, Haunts haunts, Walk.Place hidden) {
+    private static List<Mob> settle(ServerPlayer crawler, Pack pack, Haunts haunts, Set<CellPos> held, Walk.Place hidden) {
         ServerLevel level = crawler.level();
         List<Mob> settled = new ArrayList<>();
         for (Walk.Place place : Walk.from(hidden.x(), hidden.y(), hidden.z(), STANDS_APART, (x, y, z) -> stepOnto(level, x, y, z))) {
-            if (settled.size() < pack.number() && mayStandAt(level, haunts, held(crawler), place) && isHidden(level, place)) {
+            if (settled.size() < pack.number() && mayStandAt(level, haunts, held, place) && isHidden(level, place)) {
                 FactionMobs.spawnVermin(level, pack.kind(), place.x(), place.y(), place.z()).ifPresent(settled::add);
             }
         }
@@ -99,10 +99,9 @@ final class VerminAdapter {
         return settled;
     }
 
-    private static Optional<Walk.Place> hidingPlace(ServerPlayer crawler, Haunts haunts) {
+    private static Optional<Walk.Place> hidingPlace(ServerPlayer crawler, Haunts haunts, Set<CellPos> held) {
         ServerLevel level = crawler.level();
         BlockPos at = crawler.blockPosition();
-        Set<CellPos> held = held(crawler);
         List<Walk.Place> places = new ArrayList<>(Walk.from(at.getX(), at.getY(), at.getZ(), Haunts.FARTHEST_WALK,
                 (x, y, z) -> stepOnto(level, x, y, z)).stream()
                 .filter(Haunts::isInReach).filter(place -> mayStandAt(level, haunts, held, place)).toList());
@@ -136,7 +135,7 @@ final class VerminAdapter {
                 .getType() == HitResult.Type.MISS;
     }
 
-    private static OptionalInt stepOnto(ServerLevel level, int x, int fromY, int z) {
+    static OptionalInt stepOnto(ServerLevel level, int x, int fromY, int z) {
         BlockPos.MutableBlockPos at = new BlockPos.MutableBlockPos();
         for (int y = fromY + 1; y >= fromY - DEEPEST_STEP; y--) {
             if (!isOpen(level, at.set(x, y, z)) || !isOpen(level, at.set(x, y + 1, z))) {
@@ -146,7 +145,8 @@ final class VerminAdapter {
                 continue;
             }
             VoxelShape below = level.getBlockState(at.set(x, y - 1, z)).getCollisionShape(level, at);
-            if (!below.isEmpty() && below.max(Direction.Axis.Y) > A_THRESHOLD) {
+            if (!below.isEmpty() && below.max(Direction.Axis.Y) > A_THRESHOLD
+                    && below.max(Direction.Axis.Y) <= A_BLOCK) {
                 return OptionalInt.of(y);
             }
         }

@@ -24,6 +24,8 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
+import java.util.function.Consumer;
+import java.util.stream.Stream;
 import net.minecraft.core.BlockPos;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.server.MinecraftServer;
@@ -35,7 +37,10 @@ import net.minecraft.world.entity.Mob;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.ClipContext;
+import net.minecraft.world.level.GameType;
+import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.phys.HitResult;
+import net.minecraft.world.phys.Vec3;
 
 final class VerminGameTests {
     private static final int LONG = 6000;
@@ -44,6 +49,7 @@ final class VerminGameTests {
     private static final int MOST_HITS = 3;
     private static final int UNTIL_THE_WEAPON_COUNTS = 5;
     private static final int FAR_AWAY = 100;
+    private static final int WALK = 1600;
     private static final BlockPos STAND = new BlockPos(4, 1, 4);
 
     private VerminGameTests() {}
@@ -191,6 +197,154 @@ final class VerminGameTests {
                 .thenSucceed();
     }
 
+    private static boolean isFollowing(CrawlCreature mob) {
+        return mob.goalSelector.getAvailableGoals().stream()
+                .anyMatch(goal -> goal.isRunning() && goal.getGoal().getClass().getSimpleName().equals("ProwlGoal"));
+    }
+
+    private static void whileFollowed(GameTestHelper helper, Consumer<ServerPlayer> breaksOff) {
+        ServerPlayer watcher = MockCrawlers.join(helper);
+        ServerPlayer crawler = crawlerOnFloorOne(helper);
+        watcher.setGameMode(GameType.CREATIVE);
+        watcher.teleportTo(crawler.getX(), crawler.getY(), crawler.getZ());
+        ServerLevel level = crawler.level();
+        level.getChunkSource().move(watcher);
+        helper.startSequence()
+                .thenWaitUntil(() -> requireAwake(helper, crawler))
+                .thenExecute(() -> helper.assertTrue(release(crawler, 3) > 0, "nobody came"))
+                .thenWaitUntil(() -> helper.assertTrue(VerminAdapter.verminOn(level).stream().anyMatch(VerminGameTests::isFollowing),
+                        "nobody follows"))
+                .thenExecute(() -> breaksOff.accept(crawler))
+                .thenIdle(2 * Encounters.LOOKS_EVERY_TICKS)
+                .thenExecute(() -> {
+                    helper.assertFalse(VerminAdapter.verminOn(level).isEmpty(), "the Vermin are gone");
+                    helper.assertTrue(VerminAdapter.verminOn(level).stream().noneMatch(VerminGameTests::isFollowing), "still following");
+                })
+                .thenSucceed();
+    }
+
+    @CrawlGameTest(ownCrawl = true, maxTicks = LONG)
+    static void verminLetGoOfACrawlerWhoDies(GameTestHelper helper) {
+        whileFollowed(helper, Crawls::die);
+    }
+
+    @CrawlGameTest(ownCrawl = true, maxTicks = LONG)
+    static void verminLetGoOfACrawlerWhoGoesDown(GameTestHelper helper) {
+        whileFollowed(helper, crawler -> Crawls.visitFloor(crawler, 2));
+    }
+
+    @CrawlGameTest(ownCrawl = true, maxTicks = LONG)
+    static void verminLetGoOfACrawlerWhoLeaves(GameTestHelper helper) {
+        whileFollowed(helper, crawler -> crawler.level().getServer().getPlayerList().remove(crawler));
+    }
+
+    @CrawlGameTest(ownCrawl = true, maxTicks = LONG)
+    static void verminDoNotFollowWhoeverChoosesACalling(GameTestHelper helper) {
+        ServerPlayer crawler = crawlerOnFloorOne(helper);
+        Crawls.visitFloor(crawler, 3);
+        for (CrawlCreature mob : List.of(vermin(crawler, 3), vermin(crawler, 5))) {
+            mob.prowlTowards(crawler);
+        }
+        ServerLevel level = crawler.level();
+        helper.startSequence()
+                .thenWaitUntil(() -> requireAwake(helper, crawler))
+                .thenExecuteFor(5 * Encounters.LOOKS_EVERY_TICKS, () -> helper.assertTrue(
+                        VerminAdapter.verminOn(level).stream().noneMatch(VerminGameTests::isFollowing), "a choosing Crawler is followed"))
+                .thenSucceed();
+    }
+
+    private static CrawlCreature vermin(ServerPlayer crawler, int east) {
+        return (CrawlCreature) FactionMobs.spawnVermin(crawler.level(), kind(1), crawler.getBlockX() + east, crawler.getBlockY(), crawler.getBlockZ())
+                .orElseThrow();
+    }
+
+    @CrawlGameTest(ownCrawl = true, maxTicks = LONG)
+    static void verminTireOfWhoeverStandsStill(GameTestHelper helper) {
+        ServerPlayer crawler = crawlerOnFloorOne(helper);
+        crawler.setGameMode(GameType.CREATIVE);
+        ServerLevel level = crawler.level();
+        helper.startSequence()
+                .thenWaitUntil(() -> requireAwake(helper, crawler))
+                .thenExecute(() -> vermin(crawler, 3).prowlTowards(crawler))
+                .thenIdle(Encounters.IDLE_AFTER_SECONDS * Encounters.LOOKS_EVERY_TICKS)
+                .thenExecute(() -> VerminAdapter.verminOn(level).forEach(mob ->
+                        mob.teleportTo(crawler.getX() + Haunts.CLOSEST, crawler.getY(), crawler.getZ())))
+                .thenExecuteFor(2 * Encounters.LOOKS_EVERY_TICKS, () -> helper.assertTrue(
+                        VerminAdapter.verminOn(level).stream().noneMatch(VerminGameTests::isFollowing), "an idle Crawler is followed"))
+                .thenExecute(() -> helper.assertFalse(VerminAdapter.verminOn(level).isEmpty(), "the Vermin are gone"))
+                .thenSucceed();
+    }
+
+    @CrawlGameTest(ownCrawl = true, maxTicks = LONG)
+    static void verminDoNotWaitOnAnEmptyFloor(GameTestHelper helper) {
+        ServerPlayer crawler = crawlerOnFloorOne(helper);
+        ServerLevel level = crawler.level();
+        helper.startSequence()
+                .thenWaitUntil(() -> requireAwake(helper, crawler))
+                .thenExecute(() -> {
+                    helper.assertTrue(release(crawler, 3) > 0, "nobody came");
+                    Crawls.visitFloor(crawler, 2);
+                })
+                .thenIdle(2 * Encounters.LOOKS_EVERY_TICKS)
+                .thenExecute(() -> helper.assertTrue(VerminAdapter.verminOn(level).isEmpty(), "Vermin wait for somebody to come back"))
+                .thenSucceed();
+    }
+
+    @CrawlGameTest
+    static void aFenceIsNoGround(GameTestHelper helper) {
+        helper.setBlock(STAND, Blocks.OAK_FENCE);
+        BlockPos fence = helper.absolutePos(STAND);
+        helper.assertTrue(VerminAdapter.stepOnto(helper.getLevel(), fence.getX(), fence.getY(), fence.getZ()).isEmpty(), "Vermin climb fences");
+        helper.setBlock(STAND, Blocks.STONE);
+        helper.assertValueEqual(VerminAdapter.stepOnto(helper.getLevel(), fence.getX(), fence.getY(), fence.getZ()).orElseThrow(),
+                fence.getY() + 1, "a step up");
+        helper.succeed();
+    }
+
+    private static int near(ServerPlayer crawler) {
+        return (int) VerminAdapter.verminOn(crawler.level()).stream().filter(mob -> mob.distanceTo(crawler) <= Encounters.NEAR).count();
+    }
+
+    private static void walk(ServerPlayer crawler) {
+        Vec3 start = TemplateFloorAdapter.arrivalOn(crawler.level(), 0, 0);
+        crawler.teleportTo(start.x + 5 * Math.sin(crawler.level().getServer().getTickCount() / 25.0), start.y, start.z);
+    }
+
+    private static void walkAbout(GameTestHelper helper, int number, int most) {
+        MinecraftServer server = helper.getLevel().getServer();
+        List<ServerPlayer> crawlers = new ArrayList<>();
+        int[] seen = new int[1];
+        restartWith(server, VerminAmount.NORMAL, () -> {
+            crawlers.add(crawlerOnFloorOne(helper));
+            Stream.generate(() -> MockCrawlers.join(helper)).limit(number - 1).forEach(crawlers::add);
+        });
+        helper.startSequence()
+                .thenWaitUntil(() -> helper.assertFalse(crawlers.isEmpty(), "still restarting"))
+                .thenWaitUntil(() -> requireAwake(helper, crawlers.getFirst()))
+                .thenExecuteFor(WALK, () -> {
+                    crawlers.forEach(crawler -> {
+                        crawler.setHealth(crawler.getMaxHealth());
+                        walk(crawler);
+                    });
+                    seen[0] = Math.max(seen[0], near(crawlers.getFirst()));
+                    helper.assertTrue(near(crawlers.getFirst()) <= most, near(crawlers.getFirst()) + " Vermin around " + number + " Crawlers");
+                })
+                .thenExecute(() -> helper.assertTrue(seen[0] > 0, "nobody came"))
+                .thenExecute(() -> restartWith(server, VerminAmount.NONE, crawlers::clear))
+                .thenWaitUntil(() -> helper.assertTrue(crawlers.isEmpty(), "still restarting"))
+                .thenSucceed();
+    }
+
+    @CrawlGameTest(ownCrawl = true, maxTicks = LONG)
+    static void atMostFourVerminComeToOneCrawler(GameTestHelper helper) {
+        walkAbout(helper, 1, 4);
+    }
+
+    @CrawlGameTest(ownCrawl = true, maxTicks = LONG)
+    static void atMostEightVerminComeToTenCrawlers(GameTestHelper helper) {
+        walkAbout(helper, 10, 8);
+    }
+
     private static void restartWith(MinecraftServer server, VerminAmount amount, Runnable done) {
         String before = System.getProperty(CrawlSettings.VERMIN_PROPERTY);
         Restart.cleanly(server, () -> {
@@ -211,7 +365,10 @@ final class VerminGameTests {
         });
         helper.startSequence()
                 .thenWaitUntil(() -> helper.assertFalse(crawlers.isEmpty(), "still restarting"))
-                .thenWaitUntil(() -> helper.assertFalse(VerminAdapter.verminOn(crawlers.getFirst().level()).isEmpty(), "nobody yet"))
+                .thenWaitUntil(() -> {
+                    walk(crawlers.getFirst());
+                    helper.assertFalse(VerminAdapter.verminOn(crawlers.getFirst().level()).isEmpty(), "nobody yet");
+                })
                 .thenExecute(() -> {
                     int ticks = server.getTickCount() - arrivedAt.getFirst();
                     helper.assertTrue(ticks >= 10 * Encounters.LOOKS_EVERY_TICKS, "Vermin after " + ticks + " ticks");

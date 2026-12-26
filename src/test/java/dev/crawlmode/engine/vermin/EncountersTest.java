@@ -37,7 +37,7 @@ class EncountersTest {
     private static final UUID ANA = crawler(1);
 
     private Optional<Pack> second(UUID crawler, int pace, boolean fighting, int near, int height) {
-        return encounters.look(crawler, floor, new Lookout(at.merge(crawler, pace, Integer::sum), height, 0, fighting, near, near));
+        return encounters.look(crawler, floor, new Lookout(at.merge(crawler, pace, Integer::sum), height, 0, fighting, false, near, near));
     }
 
     private List<Integer> met(int crawlers, int seconds, int pace) {
@@ -60,20 +60,18 @@ class EncountersTest {
     void theFirstComeWithinAMinuteButNotInTheFirstTenSeconds() {
         int walking = met(1, 120, WALKING).getFirst();
         encounters = with(VerminAmount.NORMAL);
-        int standing = met(1, 120, STANDING).getFirst();
 
         assertTrue(walking >= 10 && walking <= 20, "walking: " + walking);
-        assertTrue(standing >= 10 && standing <= 45, "standing: " + standing);
     }
 
     @Test
-    void whoeverMovesMeetsMoreThanWhoeverStandsStill() {
+    void whoeverCoversMoreGroundMeetsMore() {
         int walking = met(1, 600, WALKING).size();
         encounters = with(VerminAmount.NORMAL);
-        int standing = met(1, 600, STANDING).size();
+        int strolling = met(1, 600, 1).size();
 
         assertTrue(walking >= 25 && walking <= 55, "walking: " + walking);
-        assertTrue(standing <= walking / 3, "standing: " + standing);
+        assertTrue(strolling <= walking * 0.6, "strolling: " + strolling);
     }
 
     @Test
@@ -134,6 +132,14 @@ class EncountersTest {
     }
 
     @Test
+    void nobodyGathersOutsideAShelter() {
+        for (int second = 0; second < 200; second++) {
+            assertEquals(Optional.empty(), encounters.look(ANA, 1, new Lookout(second * 4, GROUND, 0, false, true, 0, 0)));
+            clock.advance(Clock.TICKS_PER_SECOND);
+        }
+    }
+
+    @Test
     void whoeverFloatsHighAboveTheFloorMeetsNobody() {
         for (int second = 0; second < 200; second++) {
             assertEquals(Optional.empty(), second(ANA, WALKING, false, 0, 150));
@@ -151,6 +157,48 @@ class EncountersTest {
 
         assertTrue(four > alone * 1.4 && four < alone * 2.2, alone + " alone, " + four + " for four");
         assertTrue(ten > four && ten < alone * 4, alone + " alone, " + ten + " for ten");
+    }
+
+    @Test
+    void whoeverStandsStillIsLeftInPeace() {
+        assertEquals(List.of(), met(1, 1200, STANDING));
+        assertTrue(!met(1, 60, WALKING).isEmpty(), "nobody came once the Crawler went on");
+    }
+
+    @Test
+    void aFewStepsBackAndForthAreNoWay() {
+        List<Integer> met = new ArrayList<>();
+        for (int second = 0; second < 600; second++) {
+            if (second(ANA, second % 2 == 0 ? 1 : -1, false, 0, GROUND).isPresent()) {
+                encounters.released(ANA, 1);
+                met.add(second);
+            }
+            clock.advance(Clock.TICKS_PER_SECOND);
+        }
+        assertEquals(List.of(), met);
+    }
+
+    @Test
+    void tenWhoComeDueTogetherStayBelowTheLimit() {
+        for (int number = 1; number <= 10; number++) {
+            at.put(crawler(number), 0);
+        }
+        int alive = 0;
+        for (int second = 0; second < 120; second++) {
+            int packs = 0;
+            for (int number = 1; number <= 10; number++) {
+                Optional<Pack> pack = second(crawler(number), WALKING, false, alive, GROUND);
+                if (pack.isPresent()) {
+                    encounters.released(crawler(number), pack.get().number());
+                    alive += pack.get().number();
+                    packs++;
+                }
+            }
+            assertTrue(packs <= 1, packs + " packs in second " + second);
+            assertTrue(alive <= 8, alive + " after " + second);
+            clock.advance(Clock.TICKS_PER_SECOND);
+        }
+        assertEquals(8, alive);
     }
 
     @Test

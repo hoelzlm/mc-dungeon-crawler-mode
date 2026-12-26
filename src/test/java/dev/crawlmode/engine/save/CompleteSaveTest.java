@@ -115,6 +115,8 @@ class CompleteSaveTest {
             Map.entry("vermin.Encounters.lookedAt", VERMIN),
             Map.entry("vermin.Encounters.budget", VERMIN),
             Map.entry("vermin.Encounters.quietUntil", VERMIN),
+            Map.entry("vermin.Encounters.setOffFrom", VERMIN),
+            Map.entry("vermin.Encounters.movedAt", VERMIN),
             Map.entry("CrawlEngine.endAskedAt", "a request to end the Crawl runs out after seconds"),
             Map.entry("CrawlEngine.toldOfTheLoss", "belongs to lostACrawl"),
             Map.entry("Achievements.byId", DATA),

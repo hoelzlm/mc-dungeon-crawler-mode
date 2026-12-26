@@ -588,7 +588,7 @@ public final class CrawlAdapter {
             PetAdapter.tick(server, engine::pet);
             BossAdapter.tick(server, e -> apply(engine.handle(e)));
             FloorMapAdapter.tick(server, engine::areMates, e -> apply(engine.handle(e)));
-            VerminAdapter.tick(server, e -> apply(engine.handle(e)));
+            VerminAdapter.tick(server, TemplateFloorAdapter::hauntsOn, e -> apply(engine.handle(e)));
             TemplateFloorAdapter.callTrains(server, NightTrain::depart);
             TemplateFloorAdapter.chill(server);
             save.tick();

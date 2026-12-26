@@ -27,7 +27,16 @@ public record Haunts(FloorLayout layout, Set<CellPos> lairs, Set<CellPos> arriva
 
     public boolean allow(int x, int z, Set<CellPos> held) {
         return layout.cell(CellPos.containing(x, z)).filter(cell -> isRoamed(cell) && !held.contains(cell.pos())).isPresent()
-                && doors.stream().noneMatch(door -> Math.hypot(door.x() - x, door.z() - z) <= BEFORE_A_DOOR);
+                && !isBeforeADoor(x, z);
+    }
+
+    public boolean isBeforeADoor(int x, int z) {
+        return doors.stream().anyMatch(door -> Math.hypot(door.x() - x, door.z() - z) <= BEFORE_A_DOOR);
+    }
+
+    public boolean shelter(int x, int z) {
+        CellPos at = CellPos.containing(x, z);
+        return lairs.contains(at) || layout.isVillage(x, z);
     }
 
     private boolean isRoamed(Cell cell) {

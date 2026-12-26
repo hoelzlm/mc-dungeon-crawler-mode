@@ -34,6 +34,7 @@ import net.minecraft.world.InteractionHand;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.damagesource.DamageType;
 import net.minecraft.world.damagesource.DamageTypes;
+import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.projectile.ItemSupplier;
 import net.minecraft.world.item.ItemStack;
@@ -98,8 +99,9 @@ final class AudienceAdapter {
             }
         });
         NeoForge.EVENT_BUS.addListener((LivingDamageEvent.Post event) -> {
-            if (event.getEntity() instanceof ServerPlayer crawler) {
-                boolean ownBlast = event.getSource().is(DamageTypeTags.IS_EXPLOSION) && event.getSource().getEntity() == crawler;
+            Entity attacker = event.getSource().getEntity();
+            if (event.getEntity() instanceof ServerPlayer crawler && (attacker == null || !Allegiance.isVermin(attacker))) {
+                boolean ownBlast = event.getSource().is(DamageTypeTags.IS_EXPLOSION) && attacker == crawler;
                 sink.accept(new Event.CrawlerHurt(crawler.getUUID(), healthShare(crawler), ownBlast));
             }
         });

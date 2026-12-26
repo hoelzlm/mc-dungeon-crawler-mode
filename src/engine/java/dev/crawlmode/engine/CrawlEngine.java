@@ -555,9 +555,17 @@ public final class CrawlEngine implements Saved<CrawlEngine.Snapshot> {
                 }
                 yield unlock(killed.crawler(), Triggers.killOf(killed.rank()));
             }
-            case Event.VerminLookedFor looked -> vermin().filter(v -> plays(looked.crawler()) && !eliminated.contains(looked.crawler()))
-                    .flatMap(v -> v.look(looked.crawler(), currentFloor(looked.crawler()), looked.seen()))
-                    .<List<Effect>>map(pack -> List.of(new Effect.ReleaseVermin(looked.crawler(), pack))).orElse(List.of());
+            case Event.VerminLookedFor looked -> {
+                if (!plays(looked.crawler()) || eliminated.contains(looked.crawler())) {
+                    yield List.of();
+                }
+                if (isChoosingCalling(looked.crawler())) {
+                    vermin().ifPresent(v -> v.disturbed(looked.crawler()));
+                    yield List.of();
+                }
+                yield vermin().flatMap(v -> v.look(looked.crawler(), currentFloor(looked.crawler()), looked.seen()))
+                        .<List<Effect>>map(pack -> List.of(new Effect.ReleaseVermin(looked.crawler(), pack))).orElse(List.of());
+            }
             case Event.VerminReleased released -> {
                 vermin().ifPresent(v -> v.released(released.crawler(), released.number()));
                 yield List.of();

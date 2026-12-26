@@ -67,7 +67,7 @@ class VerminPaceTest {
             }
             boolean fighting = second >= meetsAt;
             walked += fighting ? 0 : pace;
-            var pack = encounters.look(CRAWLER, spec.floor(), new Lookout((int) walked, FloorLayout.FLOOR_Y + 1, 0, fighting, alive, alive));
+            var pack = encounters.look(CRAWLER, spec.floor(), new Lookout((int) walked, FloorLayout.FLOOR_Y + 1, 0, fighting, false, alive, alive));
             if (pack.isPresent()) {
                 encounters.released(CRAWLER, pack.get().number());
                 alive += pack.get().number();

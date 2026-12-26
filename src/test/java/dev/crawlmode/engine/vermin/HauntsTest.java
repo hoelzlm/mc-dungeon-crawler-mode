@@ -1,5 +1,6 @@
 package dev.crawlmode.engine.vermin;
 
+import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
@@ -72,6 +73,17 @@ class HauntsTest {
             assertFalse(haunts.doors().isEmpty());
             assertTrue(haunts.doors().stream().noneMatch(door -> haunts.allow(door.frontX() + door.facing().dx() * 3,
                     door.frontZ() + door.facing().dz() * 3, Set.of())));
+        }
+    }
+
+    @Test
+    void lairsAndVillagesAreShelters() {
+        for (int floor : List.of(1, 3)) {
+            Haunts haunts = haunts(floor);
+            for (Cell cell : haunts.layout().cells()) {
+                boolean expected = haunts.lairs().contains(cell.pos()) || cell.template().role() == FloorTemplate.Role.VILLAGE;
+                assertEquals(expected, haunts.shelter(cell.pos().originX() + MIDDLE, cell.pos().originZ() + MIDDLE), cell.toString());
+            }
         }
     }
 

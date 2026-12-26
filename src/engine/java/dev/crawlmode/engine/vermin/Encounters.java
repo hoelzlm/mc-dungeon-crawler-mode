@@ -12,6 +12,7 @@ public final class Encounters {
     public static final int LOOKS_EVERY_TICKS = Clock.TICKS_PER_SECOND;
     public static final double NEAR = 40;
     public static final double FORGOTTEN_BEYOND = 56;
+    public static final int IDLE_AFTER_SECONDS = 20;
 
     static final double DUE = 70;
     static final double PRICE_OF_EACH = 32;
@@ -23,6 +24,7 @@ public final class Encounters {
     private static final int NO_PLACE_SECONDS = 3;
     private static final double FASTEST_BLOCKS_PER_SECOND = 4;
     private static final double A_JUMP = 24;
+    private static final double A_WAY = 4;
     private static final double COMPANY_WITHIN = 24;
     private static final double EACH_MORE_IN_COMPANY = 0.25;
     private static final int MOST_NEAR_ONE = 4;
@@ -37,6 +39,8 @@ public final class Encounters {
         private long lookedAt;
         private double budget;
         private long quietUntil;
+        private Lookout setOffFrom;
+        private long movedAt;
     }
 
     private final Clock clock;
@@ -72,14 +76,21 @@ public final class Encounters {
         trail.last = seen;
         trail.lookedAt = now;
         if (cameBack) {
-            quieten(trail, now, GRACE_SECONDS);
+            arrive(trail, now);
             return Optional.empty();
+        }
+        if (seen.distanceTo(trail.setOffFrom) >= A_WAY) {
+            trail.setOffFrom = seen;
+            trail.movedAt = now;
         }
         if (seen.fighting()) {
-            quieten(trail, now, breather());
+            letRest(trail, now);
             return Optional.empty();
         }
-        int company = companyOf(trail, now);
+        if (seen.sheltered() || now - trail.movedAt > IDLE_AFTER_SECONDS * Clock.TICKS_PER_SECOND) {
+            return Optional.empty();
+        }
+        int company = companyOf(trail, now).size();
         double earned = PER_SECOND * seconds + PER_BLOCK * Math.min(covered, FASTEST_BLOCKS_PER_SECOND * seconds);
         trail.budget = Math.min(DUE, trail.budget + earned * amount.pace() * crowd(company) / company);
         if (trail.budget < DUE || now < trail.quietUntil || !seen.isOnTheGround()) {
@@ -96,21 +107,29 @@ public final class Encounters {
         trail.last = seen;
         trail.lookedAt = now;
         trail.budget = ON_ARRIVAL;
-        quieten(trail, now, GRACE_SECONDS);
+        arrive(trail, now);
         return trail;
     }
 
-    private int breather() {
-        return (int) Math.round(BREATHER_SECONDS / Math.max(1, amount.pace()));
+    private static void arrive(Trail trail, long now) {
+        trail.setOffFrom = trail.last;
+        trail.movedAt = now - (IDLE_AFTER_SECONDS + 1) * Clock.TICKS_PER_SECOND;
+        quieten(trail, now, GRACE_SECONDS);
     }
 
-    private static void quieten(Trail trail, long now, int seconds) {
-        trail.quietUntil = Math.max(trail.quietUntil, now + (long) seconds * Clock.TICKS_PER_SECOND);
+    private void letRest(Trail trail, long now) {
+        List<Trail> company = companyOf(trail, now);
+        double seconds = BREATHER_SECONDS / Math.max(1, amount.pace()) / crowd(company.size());
+        company.forEach(mate -> quieten(mate, now, seconds));
     }
 
-    private int companyOf(Trail trail, long now) {
-        return (int) trails.values().stream().filter(other -> other == trail || other.floor == trail.floor
-                && now - other.lookedAt <= 2L * LOOKS_EVERY_TICKS && other.last.distanceTo(trail.last) <= COMPANY_WITHIN).count();
+    private static void quieten(Trail trail, long now, double seconds) {
+        trail.quietUntil = Math.max(trail.quietUntil, now + Math.round(seconds * Clock.TICKS_PER_SECOND));
+    }
+
+    private List<Trail> companyOf(Trail trail, long now) {
+        return trails.values().stream().filter(other -> other == trail || other.floor == trail.floor
+                && now - other.lookedAt <= 2L * LOOKS_EVERY_TICKS && other.last.distanceTo(trail.last) <= COMPANY_WITHIN).toList();
     }
 
     private int mostNear(int company) {
@@ -128,13 +147,17 @@ public final class Encounters {
             return;
         }
         trail.budget -= number * PRICE_OF_EACH;
-        quieten(trail, clock.nowTicks(), number > 0 ? breather() : NO_PLACE_SECONDS);
+        if (number > 0) {
+            letRest(trail, clock.nowTicks());
+        } else {
+            quieten(trail, clock.nowTicks(), NO_PLACE_SECONDS);
+        }
     }
 
     public void disturbed(UUID crawler) {
         Trail trail = trails.get(crawler);
         if (trail != null) {
-            quieten(trail, clock.nowTicks(), breather());
+            letRest(trail, clock.nowTicks());
         }
     }
 

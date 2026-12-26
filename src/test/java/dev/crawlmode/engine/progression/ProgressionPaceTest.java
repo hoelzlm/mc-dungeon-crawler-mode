@@ -22,6 +22,7 @@ class ProgressionPaceTest {
     private static final double SHARE_OF_MONSTERS_KILLED = 0.6;
     private static final int WORLDS = 20;
     private static final int LEVELS_OF_LUCK = 2;
+    private static final int VERMIN_ON_A_FLOOR = 120;
     private static final Factions FACTIONS = Factions.shipped();
 
     private static List<PlannedSpawn> monstersOn(FloorSpec spec, long worldSeed) {
@@ -73,6 +74,26 @@ class ProgressionPaceTest {
                 play(progression, spec, world);
                 int after = level(progression);
                 assertTrue(Math.abs(after - spec.toLevel()) <= LEVELS_OF_LUCK, "Floor " + spec.floor() + " world " + world + ": " + after);
+            }
+        }
+    }
+
+    private static void playWithVermin(Progression progression, FloorSpec spec, long world) {
+        for (int kill = 0; kill < VERMIN_ON_A_FLOOR; kill++) {
+            progression.verminKilled(CRAWLER, spec.floor(), 1);
+        }
+        play(progression, spec, world);
+    }
+
+    @Test
+    void verminOnEveryFloorDoNotLetTheLevelsRunAway() {
+        for (long world = 0; world < WORLDS; world++) {
+            Progression progression = crawler();
+            collectAchievements(progression);
+            for (FloorSpec spec : FloorSpec.ALL) {
+                playWithVermin(progression, spec, world);
+                int after = level(progression);
+                assertTrue(after <= spec.toLevel() + LEVELS_OF_LUCK + 1, "Floor " + spec.floor() + " world " + world + ": " + after);
             }
         }
     }
