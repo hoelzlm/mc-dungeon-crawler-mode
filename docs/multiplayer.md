@@ -12,7 +12,7 @@ Exactly the same versions, or the server turns the player away or things go wron
 | --- | --- | --- | --- |
 | Minecraft Java Edition (bought, with a Microsoft account) | **26.3** | downloaded by the installer | yes |
 | NeoForge | **26.3.0.118** | yes | yes |
-| The mod | **`floorfall-3.1.0.jar`**, the very same file for all | in the server's `mods` folder | in their own `mods` folder |
+| The mod | **`floorfall-3.2.0.jar`**, the very same file for all | in the server's `mods` folder | in their own `mods` folder |
 | Java | **25** | yes, install it | comes with the Minecraft launcher |
 
 Nothing else is needed: no other mods, no resource pack.
@@ -23,7 +23,7 @@ The host gets the jar from the project's *Releases* page on GitHub if it is offe
 
 1. Download the NeoForge installer for 26.3.0.118 from [neoforged.net](https://neoforged.net/), run it and choose *Install client*. The installer is a `.jar` file and needs Java to open: if nothing happens when you double-click it, install Java 25 (see the host's step 1) and try again.
 2. Start the *NeoForge* profile once in the Minecraft launcher, then quit.
-3. Put `floorfall-3.1.0.jar` into the `mods` folder of your Minecraft folder. Remove any older jar of this mod (up to 3.0.0 it was called `crawlmode-...jar`). If there is no `mods` folder, create it.
+3. Put `floorfall-3.2.0.jar` into the `mods` folder of your Minecraft folder. Remove any older jar of this mod (up to 3.0.0 it was called `crawlmode-...jar`). If there is no `mods` folder, create it.
    - Windows: `%APPDATA%\.minecraft\mods` (press Windows+R, paste it, press Enter)
    - macOS: `~/Library/Application Support/minecraft/mods`
    - Linux: `~/.minecraft/mods`
@@ -39,7 +39,7 @@ The host gets the jar from the project's *Releases* page on GitHub if it is offe
    java -jar neoforge-26.3.0.118-installer.jar --installServer
    ```
 
-4. Create a folder `mods` there and put `floorfall-3.1.0.jar` into it.
+4. Create a folder `mods` there and put `floorfall-3.2.0.jar` into it.
 5. Start it once: `./run.sh nogui` (Windows: `run.bat nogui`). It stops again at once and creates `eula.txt`. Read the [Minecraft EULA](https://aka.ms/MinecraftEULA). Only if you accept it, change `eula=false` to `eula=true` in that file (any text editor, for example Notepad). This is your agreement, so nobody and no script should do it for you.
 6. Start it again. When it prints `Done (...)! For help, type "help"`, it runs. The window is the server's **console**: you type commands there, without a `/`.
 7. Type `stop`, press Enter, and change the settings below.

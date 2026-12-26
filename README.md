@@ -19,7 +19,7 @@ This mod is made with the help of AI (Anthropic's Claude): code, textures, texts
 
 ## Install
 
-You need Minecraft **26.3**, NeoForge **26.3.0.118** or newer for 26.3, and the mod's jar, `floorfall-3.1.0.jar`. If you were not given a jar, [build it](#build-from-source). The mod has to be on the server **and** on every player's game.
+You need Minecraft **26.3**, NeoForge **26.3.0.118** or newer for 26.3, and the mod's jar, `floorfall-3.2.0.jar`. If you were not given a jar, [build it](#build-from-source). The mod has to be on the server **and** on every player's game.
 
 Playing with friends? [docs/multiplayer.md](docs/multiplayer.md) goes through the server, the settings, how friends reach you and Parties, step by step.
 
