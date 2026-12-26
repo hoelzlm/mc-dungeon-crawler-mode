@@ -13,6 +13,7 @@ public record Haunts(FloorLayout layout, Set<CellPos> lairs, Set<CellPos> arriva
     public static final int CLOSEST_WALK = 12;
     public static final int FARTHEST_WALK = 28;
     public static final double CLOSEST = 9;
+    public static final double CLOSEST_BEHIND = 16;
     private static final double BEFORE_A_DOOR = 7;
 
     public Haunts {

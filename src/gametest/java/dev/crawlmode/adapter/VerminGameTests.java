@@ -25,6 +25,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import java.util.function.Consumer;
+import java.util.stream.IntStream;
 import java.util.stream.Stream;
 import net.minecraft.core.BlockPos;
 import net.minecraft.gametest.framework.GameTestHelper;
@@ -48,6 +49,8 @@ final class VerminGameTests {
     private static final int TRIES = 40;
     private static final int MOST_HITS = 3;
     private static final int UNTIL_THE_WEAPON_COUNTS = 5;
+    private static final int BITES_WATCHED = 4;
+    private static final int BETWEEN_BITES = 28;
     private static final int FAR_AWAY = 100;
     private static final int WALK = 1600;
     private static final BlockPos STAND = new BlockPos(4, 1, 4);
@@ -89,7 +92,8 @@ final class VerminGameTests {
         String where = mob.position() + " for a Crawler at " + crawler.position();
         helper.assertTrue(haunts(crawler).allow(mob.getBlockX(), mob.getBlockZ(), Set.of()), "Vermin where none belong: " + where);
         helper.assertTrue(mob.distanceTo(crawler) >= Haunts.CLOSEST - 1, "Vermin too close: " + where);
-        helper.assertFalse(sees(crawler, mob), "Vermin in plain view: " + where);
+        helper.assertTrue(!sees(crawler, mob) || mob.distanceTo(crawler) >= Haunts.CLOSEST_BEHIND - 1
+                && VerminAdapter.isBehind(crawler, mob.position()), "Vermin in plain view: " + where);
         helper.assertTrue(crawler.level().noCollision(mob), "Vermin inside a wall: " + where);
     }
 
@@ -130,6 +134,25 @@ final class VerminGameTests {
                 .thenWaitUntil(() -> helper.assertTrue(crawler.getHealth() < crawler.getMaxHealth(), "nobody has bitten yet"))
                 .thenExecute(() -> helper.assertTrue(crawler.getLastDamageSource() != null
                         && Allegiance.isVermin(crawler.getLastDamageSource().getEntity()), "somebody else did it"))
+                .thenSucceed();
+    }
+
+    @CrawlGameTest(ownCrawl = true, maxTicks = LONG)
+    static void verminTakeTurnsBiting(GameTestHelper helper) {
+        ServerPlayer crawler = crawlerOnFloorOne(helper);
+        List<Integer> bites = new ArrayList<>();
+        helper.startSequence()
+                .thenWaitUntil(() -> requireAwake(helper, crawler))
+                .thenExecute(() -> List.of(2, 3, 4).forEach(east -> vermin(crawler, east).setTarget(crawler)))
+                .thenWaitUntil(() -> {
+                    if (crawler.getHealth() < crawler.getMaxHealth()) {
+                        crawler.setHealth(crawler.getMaxHealth());
+                        bites.add(crawler.tickCount);
+                    }
+                    helper.assertTrue(bites.size() >= BITES_WATCHED, "only " + bites.size() + " bites");
+                })
+                .thenExecute(() -> helper.assertTrue(IntStream.range(1, bites.size())
+                        .allMatch(i -> bites.get(i) - bites.get(i - 1) >= BETWEEN_BITES), "bites at " + bites))
                 .thenSucceed();
     }
 

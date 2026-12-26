@@ -16,13 +16,17 @@ Company within 24 blocks shares: each further **Crawler** adds a quarter to what
 
 ## Where
 
-They start 12 to 28 steps of real walking away, at least nine blocks as the crow flies, where no **Crawler** on the **Floor** can see them, and then walk towards the one they came for. Never in a village, a Stairwell room, a **Lair**, the cell of a taken **Arrival Slot**, within seven blocks before a **Safe Room Door**, or in a cell where a living monster of a **Faction** stands. They do not chase into villages and **Lairs** either. What lingers before a door after a chase vanishes once nobody is within nine blocks, and all of them do when nobody is left on the **Floor**.
+They start 12 to 28 steps of real walking away, at least nine blocks as the crow flies, where no **Crawler** on the **Floor** can see them. In a long straight corridor there is often no such place, above all on the first two **Floors**; then they start at least 16 blocks away behind everybody's back. Then they walk towards the one they came for. Never in a village, a Stairwell room, a **Lair**, the cell of a taken **Arrival Slot**, within seven blocks before a **Safe Room Door**, or in a cell where a living monster of a **Faction** stands. They do not chase into villages and **Lairs** either. What lingers before a door after a chase vanishes once nobody is within nine blocks, and all of them do when nobody is left on the **Floor**.
 
 ## What they are worth
 
 `kill.vermin` in `progression.txt`, times the **Floor**'s `experience` factor. It is paid in full on the first two **Levels** of a **Floor** and shrinks to nothing after four tenths of the **Levels** the **Floor** leads through, so **Vermin** close the gap before the first **Faction** and never replace one (`VerminPaceTest`). A kill is shared like any other, and more people nearby divide it by the same measure by which they meet more.
 
 A **Vermin** wears no rank. So it gives no coins, no **Achievement**, no **Viewers** and no **Footage**, opens no gate and does not count as **Fallen**. Its bites are not reported to the engine as harm, so they earn no close call and steer no **Calling** either. **Spells**, weapons and the **Passives** that count kills take it for the monster it is; only `perform` weapons learn no role from it.
+
+## Taking turns
+
+A **Vermin** bites every two seconds, and all those around one **Crawler** wait one and a half seconds after any bite, so three hurt little more than one. In a playtest with a bot that hardly struck back, three of the sixth **Floor** killed a healthy **Crawler** in 15 seconds without this.
 
 ## Not saved
 

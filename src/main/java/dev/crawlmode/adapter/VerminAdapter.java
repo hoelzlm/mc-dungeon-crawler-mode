@@ -40,6 +40,7 @@ final class VerminAdapter {
     private static final double SIGHT = 64;
     private static final double AT_THE_FEET = 0.2;
     private static final double AT_THE_HEAD = 1.2;
+    private static final double WELL_BEHIND = -0.25;
     private static final int STANDS_APART = 3;
 
     private VerminAdapter() {}
@@ -87,7 +88,7 @@ final class VerminAdapter {
         ServerLevel level = crawler.level();
         List<Mob> settled = new ArrayList<>();
         for (Walk.Place place : Walk.from(hidden.x(), hidden.y(), hidden.z(), STANDS_APART, (x, y, z) -> stepOnto(level, x, y, z))) {
-            if (settled.size() < pack.number() && mayStandAt(level, haunts, held, place) && isHidden(level, place)) {
+            if (settled.size() < pack.number() && mayStandAt(level, haunts, held, place) && isOutOfSight(level, place, true)) {
                 FactionMobs.spawnVermin(level, pack.kind(), place.x(), place.y(), place.z()).ifPresent(settled::add);
             }
         }
@@ -106,7 +107,9 @@ final class VerminAdapter {
                 (x, y, z) -> stepOnto(level, x, y, z)).stream()
                 .filter(Haunts::isInReach).filter(place -> mayStandAt(level, haunts, held, place)).toList());
         Collections.shuffle(places, new Random(level.getRandom().nextLong()));
-        return places.stream().limit(PLACES_TRIED).filter(place -> isHidden(level, place)).findFirst();
+        List<Walk.Place> tried = places.stream().limit(PLACES_TRIED).toList();
+        return tried.stream().filter(place -> isOutOfSight(level, place, false)).findFirst()
+                .or(() -> tried.stream().filter(place -> isOutOfSight(level, place, true)).findFirst());
     }
 
     private static Set<CellPos> held(ServerPlayer crawler) {
@@ -121,13 +124,17 @@ final class VerminAdapter {
                 && level.isPositionEntityTicking(new BlockPos(place.x(), place.y(), place.z()));
     }
 
-    private static boolean isHidden(ServerLevel level, Walk.Place place) {
+    private static boolean isOutOfSight(ServerLevel level, Walk.Place place, boolean behindTheirBacks) {
         Vec3 feet = new Vec3(place.x() + 0.5, place.y() + AT_THE_FEET, place.z() + 0.5);
         Vec3 head = feet.add(0, AT_THE_HEAD - AT_THE_FEET, 0);
         return level.players().stream().filter(player -> !player.isSpectator()).noneMatch(player -> {
             double away = player.position().distanceTo(feet);
-            return away < Haunts.CLOSEST || away < SIGHT && (sees(level, player, feet) || sees(level, player, head));
+            return away < Haunts.CLOSEST || away < SIGHT && !(behindTheirBacks && away >= Haunts.CLOSEST_BEHIND && isBehind(player, feet)) && (sees(level, player, feet) || sees(level, player, head));
         });
+    }
+
+    static boolean isBehind(ServerPlayer player, Vec3 at) {
+        return Vec3.directionFromRotation(0, player.getYHeadRot()).dot(at.subtract(player.position()).multiply(1, 0, 1).normalize()) < WELL_BEHIND;
     }
 
     private static boolean sees(ServerLevel level, ServerPlayer player, Vec3 at) {
